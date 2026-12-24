@@ -72,24 +72,43 @@ select,input[type=text]{background:var(--panel);color:var(--text);border:1px sol
 <main id="ropa" hidden>
 <button class="back" data-go="home">← Inicio</button>
 <h1>Taller de ropa</h1>
+<div class="row"><label class="file main">Subir personaje<input id="cfile" type="file" multiple accept=".glb"></label></div>
+<div id="chars" class="row"></div>
 <div id="rview" class="stage"></div>
+<small id="rmsg" role="status">Sube tus personajes (GLB). Se guardan para la próxima vez.</small>
 <div class="row">
 <select id="rtype" aria-label="Prenda"><option value="camiseta">Camiseta</option><option value="sudadera">Sudadera</option><option value="pantalon">Pantalón</option><option value="falda">Falda</option><option value="vestido">Vestido</option><option value="gorra">Gorra</option><option value="zapatos">Zapatos</option></select>
-<select id="rpat" aria-label="Estampado"><option>Liso</option><option>Rayas</option><option>Rayas verticales</option><option>Cuadros</option><option>Puntos</option><option>Camuflaje</option><option>Degradado</option><option>Estrellas</option></select>
-<label class="ctl">Tela <input id="rc1" type="color" value="#2f6fed"></label>
-<label class="ctl">Detalle <input id="rc2" type="color" value="#ffffff"></label>
+<button id="rwear" class="main">Ponérsela</button>
+<button id="rmove">Ver en movimiento</button>
 </div>
-<label class="ctl"><span>Largo</span><input id="rlen" type="range" min="0" max="1" step="0.05" value="0.5"></label>
-<label class="ctl"><span>Holgura</span><input id="rwide" type="range" min="0" max="1" step="0.05" value="0.25"></label>
-<label class="ctl"><span>Mangas</span><input id="rslv" type="range" min="0" max="1" step="0.05" value="0.25"></label>
-<h2>Estampado propio</h2>
+<h2>Tela y colores</h2>
 <div class="row">
-<input id="rtext" type="text" maxlength="18" placeholder="Escribe tu texto">
-<label class="file">Poner imagen<input id="rimg" type="file" accept="image/*"></label>
-<button id="rnoimg">Quitar imagen</button>
+<select id="rfab" aria-label="Tela"><option>Algodón</option><option>Mezclilla</option><option>Tejido</option><option>Cuero</option><option>Seda</option></select>
+<select id="rpat" aria-label="Estampado"><option>Liso</option><option>Rayas</option><option>Rayas verticales</option><option>Cuadros</option><option>Puntos</option><option>Camuflaje</option><option>Degradado</option><option>Estrellas</option></select>
 </div>
-<label class="ctl"><span>Tamaño</span><input id="rsize" type="range" min="0.4" max="2" step="0.1" value="1"></label>
-<label class="ctl"><span>Altura</span><input id="rpos" type="range" min="0.1" max="0.8" step="0.02" value="0.32"></label>
+<div class="row">
+<label class="ctl">Cuerpo <input id="rc1" type="color"></label>
+<label class="ctl">Mangas/piernas <input id="rcs" type="color"></label>
+<label class="ctl">Bordes <input id="rct" type="color"></label>
+<label class="ctl">Dibujo <input id="rc2" type="color"></label>
+</div>
+<label class="ctl"><span>Largo</span><input id="rlen" type="range" min="0" max="1" step="0.05"></label>
+<label class="ctl"><span>Holgura</span><input id="rwide" type="range" min="0" max="1" step="0.05"></label>
+<label class="ctl"><span>Mangas</span><input id="rslv" type="range" min="0" max="1" step="0.05"></label>
+<h2>Imágenes y letras</h2>
+<div class="row">
+<label class="file">Añadir imagen<input id="rimg" type="file" accept="image/*" multiple></label>
+<input id="rtext" type="text" maxlength="24" placeholder="Escribe tu texto">
+<button id="raddt">Añadir texto</button>
+</div>
+<div id="rdecals" class="row"></div>
+<div id="rdctl" hidden>
+<small>Toca o arrastra sobre la prenda para colocarlo. Gira al personaje para ponerlo en la espalda.</small>
+<label class="ctl"><span>Tamaño</span><input id="dsize" type="range" min="0.2" max="2.5" step="0.05"></label>
+<label class="ctl"><span>Giro</span><input id="drot" type="range" min="-180" max="180" step="5"></label>
+<div class="row"><select id="dfont" aria-label="Letra"><option value="system-ui,sans-serif">Moderna</option><option value="Impact,Haettenschweiler,sans-serif-condensed,sans-serif">Fuerte</option><option value="Georgia,serif">Clásica</option><option value="cursive">Manuscrita</option><option value="monospace">Máquina</option></select>
+<input id="dcolor" type="color" aria-label="Color del texto"><button id="ddel">Quitar este</button><button id="ddone">Listo</button></div>
+</div>
 <h2>Pintar a mano</h2>
 <div class="row">
 <button id="rpaint">Pincel: apagado</button>
@@ -97,14 +116,15 @@ select,input[type=text]{background:var(--panel);color:var(--text);border:1px sol
 <input id="rbs" type="range" min="6" max="90" value="28" aria-label="Grosor">
 <button id="rclear">Borrar pintura</button>
 </div>
+<h2>Tu conjunto</h2>
 <div class="row">
-<button id="rman" class="on">Maniquí: sí</button>
-<button id="rsave">Guardar diseño</button>
+<button id="ranim" class="main">Animar con esta ropa</button>
+<button id="rdown">Descargar GLB vestido</button>
 <button id="rpng">Foto PNG</button>
-<button id="rdown" class="main">Descargar GLB</button>
+<button id="rsave">Guardar conjunto</button>
+<label class="file">Subir prenda 3D<input id="rext" type="file" accept=".glb"></label>
+<button id="rextoff" hidden>Quitar prenda 3D</button>
 </div>
-<small id="rmsg" role="status"></small>
-<h2>Mis prendas</h2>
 <div id="rlist" class="row"></div>
 </main>
 <main id="obj" hidden>
@@ -172,6 +192,11 @@ async function load(main,all){
   if(ext==='fbx'){const o=new THREE.FBXLoader(manager).parse(buf,'');return{scene:o,animations:o.animations}}
   return new Promise((ok,no)=>new THREE.GLTFLoader(manager).parse(buf,'',ok,no));
 }
+
+// El exportador falla con atributos entrelazados: se copian a atributos normales
+function plain(root){root.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes;for(const k in a){const x=a[k];if(!x.isInterleavedBufferAttribute)continue;
+  const arr=new x.data.array.constructor(x.count*x.itemSize);for(let i=0;i<x.count;i++)for(let j=0;j<x.itemSize;j++)arr[i*x.itemSize+j]=x.data.array[i*x.data.stride+x.offset+j];
+  o.geometry.setAttribute(k,new THREE.BufferAttribute(arr,x.itemSize,x.normalized))}})}
 
 // --- Retargeting ---
 const ROLES=[['hips',/^(hips|hip|pelvis)$/],['spine',/^(abdomen|spine|spine01)$/],['chest',/^(torso|chest|spine2|spine02|spine03|upperchest)$/],['neck',/^(neck|neck01)$/],['head',/^head$/]];
@@ -334,7 +359,7 @@ async function open(list,extraList=[]){
   let data;
   try{data=await load(main,list)}catch(e){return say('No se pudo cargar. El archivo puede estar dañado, usar compresión Draco/KTX2 o faltarle el .bin o las texturas.',1)}
   restore();holder.clear();holder.scale.setScalar(1);holder.position.set(0,0,0);
-  model=data.scene;holder.add(model);holder.updateMatrixWorld(true);
+  model=data.scene;plain(model);holder.add(model);holder.updateMatrixWorld(true);
   clips={};action=clip=null;files=list;extras=[];rest=[];
   model.traverse(o=>{rest.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]);if(o.isMesh)o.frustumCulled=false});
   mixer=new THREE.AnimationMixer(model);
@@ -371,6 +396,7 @@ async function list(){
   }catch(e){$('projects').textContent='Este navegador no permite guardar proyectos.'}
 }
 // Evita dos cargas a la vez
+window.abrirPersonaje=async f=>{await open(f);await save()};
 async function run(fn){if(busy)return;busy=true;try{await fn()}catch(e){console.error(e);say('Ocurrió un error: '+e.message,1)}busy=false}
 
 $('model').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)run(async()=>{await open(f);await save()})};
@@ -462,27 +488,51 @@ async function store(kind,name,data,msg,box,openItem){
   catch(e){msg.textContent='No se pudo guardar (puede faltar espacio).'}
 }
 
-/* ================= ROPA ================= */
+/* ================= ROPA =================
+   La ropa se corta de la malla del propio personaje (mismos huesos y pesos),
+   por eso le queda a la medida y se mueve con él. */
 const R=stage('rview',[0,1.25,3],[0,1,0]);
-const mannequin=new T.Group(),garment=new T.Group();R.scene.add(mannequin,garment,new T.GridHelper(4,8,0x555a70,0x30323f));
-const skin=new T.MeshStandardMaterial({color:0x8d909c,roughness:.8});
-function limb(a,b,r){const d=b.clone().sub(a),m=new T.Mesh(new T.CapsuleGeometry(r,d.length(),6,14),skin);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());mannequin.add(m);return m}
-for(const s of [-1,1]){limb(V(s*.095,.9,0),V(s*.12,.12,0),.07);limb(V(s*.19,1.38,0),V(s*.34,.86,0),.045);limb(V(s*.12,.04,0),V(s*.12,.04,.1),.04)}
-limb(V(0,1.02,0),V(0,1.33,0),.13).scale.set(1.05,1,.72);
-limb(V(0,1.45,0),V(0,1.54,0),.05);
-const head=new T.Mesh(new T.SphereGeometry(.115,32,24),skin);head.position.y=1.67;mannequin.add(head);
+R.renderer.shadowMap.enabled=true;R.renderer.shadowMap.type=T.PCFSoftShadowMap;
+const sun=R.scene.children.find(o=>o.isDirectionalLight);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0005;sun.shadow.normalBias=.02;
+Object.assign(sun.shadow.camera,{left:-2,right:2,top:2.5,bottom:-.5});
+R.scene.add(new T.AmbientLight(0xffffff,.3));
+const fill=new T.DirectionalLight(0xffffff,.3);fill.position.set(-1.5,1.5,3);R.scene.add(fill);
+const rim=new T.DirectionalLight(0xaac4ff,.45);rim.position.set(-3,2,-3);
+const floor=new T.Mesh(new T.CircleGeometry(1.6,48),new T.MeshStandardMaterial({color:0x2a2c38,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;
+const holder=new T.Group();R.scene.add(rim,floor,holder);
+const msg=t=>el('rmsg').textContent=t;
 
-// Capas de textura: "front" lleva el estampado, "side" mangas y piernas
-const layer=()=>{const base=document.createElement('canvas'),paint=document.createElement('canvas');base.width=base.height=paint.width=paint.height=1024;
-  const tex=new T.CanvasTexture(base);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
-  return{base,paint,mat:new T.MeshStandardMaterial({map:tex,roughness:.9,side:T.DoubleSide})}};
-const layers={front:layer(),side:layer()};
-const trim=new T.MeshStandardMaterial({roughness:.9,side:T.DoubleSide});
-let image=null,imageURL='',painting=false,aspect=.55;
+// --- Telas ---
+const bumps={};
+function weave(type){
+  if(bumps[type])return bumps[type];
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,256,256);
+  let k=11;const rnd=()=>(k=(k*16807)%2147483647)/2147483647;
+  const line=(x1,y1,x2,y2,v,w)=>{g.strokeStyle=`rgb(${v},${v},${v})`;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+  if(type==='Algodón'){for(let i=0;i<256;i+=4){line(i,0,i,256,100+rnd()*70,2);line(0,i,256,i,100+rnd()*70,2)}}
+  if(type==='Mezclilla')for(let i=-256;i<256;i+=8)line(i,0,i+256,256,190,3);
+  if(type==='Tejido')for(let x=0;x<256;x+=16)for(let y=0;y<256;y+=8){line(x+2,y,x+8,y+8,210,4);line(x+14,y,x+8,y+8,210,4)}
+  if(type==='Cuero')for(let i=0;i<1800;i++){g.fillStyle=rnd()>.5?'#999':'#666';g.beginPath();g.arc(rnd()*256,rnd()*256,1+rnd()*3,0,7);g.fill()}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(6,6);return bumps[type]=t;
+}
+const FAB={'Algodón':[.95,0,.0015],'Mezclilla':[.9,0,.003],'Tejido':[1,0,.006],'Cuero':[.45,.15,.0025],'Seda':[.3,.25,0]};
+
+// --- Diseño de cada prenda ---
+const base={wear:false,fab:'Algodón',pat:'Liso',c1:'#2f6fed',cs:'#2f6fed',ct:'#ffffff',c2:'#ffffff',len:.5,wide:.25,slv:.3,decals:[]};
+const NAMES=['camiseta','sudadera','pantalon','falda','vestido','gorra','zapatos'];
+const defaults={sudadera:{fab:'Tejido',c1:'#3a3d4d',cs:'#3a3d4d',ct:'#1d1e27',slv:1,wide:.4},pantalon:{fab:'Mezclilla',c1:'#2b4a73',cs:'#2b4a73',ct:'#1d3352',len:.9},
+  falda:{c1:'#22232c',ct:'#111118'},vestido:{fab:'Seda',c1:'#b3164a',cs:'#b3164a',ct:'#7d0d31'},gorra:{c1:'#d5322f',cs:'#d5322f'},zapatos:{fab:'Cuero',c1:'#f1f1f1',cs:'#f1f1f1',ct:'#222222',len:.2}};
+const fresh=()=>Object.fromEntries(NAMES.map(n=>[n,{...base,...defaults[n],decals:[]}]));
+let design=fresh(),current='camiseta',selected=null,painting=false;
+const cur=()=>design[current];
+const made={};   // prendas ya construidas: {meshes,layers,aspect}
+const layer=()=>{const c=()=>{const x=document.createElement('canvas');x.width=x.height=1024;return x};
+  const base=c(),paint=c(),tex=new T.CanvasTexture(base);tex.encoding=T.sRGBEncoding;tex.wrapS=T.RepeatWrapping;tex.anisotropy=4;
+  return{base,paint,mat:new T.MeshStandardMaterial({map:tex,side:T.DoubleSide})}};
+const get=n=>made[n]||(made[n]={meshes:[],layers:{body:layer(),sleeve:layer(),trim:layer()},aspect:{body:.6,sleeve:1}});
 
 function pattern(g,type,c1,c2,n){
-  const W=1024;g.fillStyle=c1;g.fillRect(0,0,W,W);g.fillStyle=c2;
-  const s=W/n;
+  const W=1024,s=W/n;g.fillStyle=c1;g.fillRect(0,0,W,W);g.fillStyle=c2;
   if(type==='Rayas')for(let y=0;y<W;y+=s)g.fillRect(0,y,W,s*.4);
   if(type==='Rayas verticales')for(let x=0;x<W;x+=s)g.fillRect(x,0,s*.4,W);
   if(type==='Cuadros'){g.globalAlpha=.45;for(let v=0;v<W;v+=s){g.fillRect(v,0,s/2,W);g.fillRect(0,v,W,s/2)}g.globalAlpha=1}
@@ -492,107 +542,323 @@ function pattern(g,type,c1,c2,n){
   if(type==='Degradado'){const gr=g.createLinearGradient(0,0,0,W);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(0,0,W,W)}
   if(type==='Estrellas'){g.font=s*.6+'px sans-serif';g.textAlign='center';g.textBaseline='middle';for(let y=0;y<n;y++)for(let x=0;x<n;x++)g.fillText('★',(x+(y%2)/2)*s+s/4,y*s+s/2)}
 }
-function texture(){
-  for(const key in layers){
-    const L=layers[key],g=L.base.getContext('2d');
-    pattern(g,el('rpat').value,el('rc1').value,el('rc2').value,key==='front'?10:5);
-    if(key==='front'){
-      const size=+el('rsize').value,y=+el('rpos').value*1024,text=el('rtext').value.trim();
-      // La textura rodea el cuerpo: se estrecha para que no salga deformada
-      g.save();g.translate(512,y);g.scale(aspect,1);
-      if(image){const k=380*size/Math.max(image.width,image.height);g.drawImage(image,-image.width*k/2,-image.height*k/2,image.width*k,image.height*k)}
-      if(text){g.font='bold '+130*size+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=16*size;g.lineJoin='round';
-        g.strokeStyle=el('rc1').value;g.fillStyle=el('rc2').value;const ty=image?260*size:0;g.strokeText(text,0,ty,720);g.fillText(text,0,ty,720)}
-      g.restore();
+function texture(name=current){
+  const d=design[name],m=get(name),[rough,metal,bump]=FAB[d.fab];
+  for(const key in m.layers){
+    const L=m.layers[key],g=L.base.getContext('2d');
+    if(key==='trim'){g.fillStyle=d.ct;g.fillRect(0,0,1024,1024)}else pattern(g,d.pat,key==='body'?d.c1:d.cs,d.c2,key==='body'?10:6);
+    if(key==='body')for(const x of d.decals){
+      // Se dibuja también corrido a los lados para que cruce la costura de la espalda
+      for(const off of [-1024,0,1024]){g.save();g.translate(x.x+off,x.y);g.scale(m.aspect.body,1);g.rotate(x.rot*Math.PI/180);
+        if(x.img){const k=320*x.size/Math.max(x.img.width,x.img.height);g.drawImage(x.img,-x.img.width*k/2,-x.img.height*k/2,x.img.width*k,x.img.height*k)}
+        else{g.font='bold '+120*x.size+'px '+x.font;g.textAlign='center';g.textBaseline='middle';g.fillStyle=x.color;g.fillText(x.text,0,0,360/m.aspect.body)}
+        g.restore()}
     }
     g.drawImage(L.paint,0,0);L.mat.map.needsUpdate=true;
+    L.mat.roughness=rough;L.mat.metalness=metal;const b=bump?weave(d.fab):null;if(!!L.mat.bumpMap!==!!b)L.mat.needsUpdate=true;L.mat.bumpMap=b;L.mat.bumpScale=bump;
   }
-  trim.color.set(el('rc2').value).convertSRGBToLinear();
 }
-// Superficie formada por anillos ovalados: [centro, radioX, radioZ], de arriba hacia abajo
-function loft(rings,mat,axis){
-  const N=48,pos=[],uv=[],idx=[],q=new T.Quaternion();if(axis)q.setFromUnitVectors(V(0,1,0),axis.clone().normalize());
-  const low=rings[rings.length-1][0].y,high=rings[0][0].y-low||1;
-  if(!axis&&mat===layers.front.mat)aspect=Math.min(1,high/(2*Math.PI*rings.reduce((a,r)=>a+(r[1]+r[2])/2,0)/rings.length));
-  rings.forEach(([c,rx,rz],i)=>{for(let j=0;j<=N;j++){const a=-Math.PI+j/N*Math.PI*2,p=V(Math.sin(a)*rx,0,Math.cos(a)*rz).applyQuaternion(q).add(c);pos.push(p.x,p.y,p.z);uv.push(j/N,axis?1-i/(rings.length-1):(c.y-low)/high)}});
-  for(let i=0;i<rings.length-1;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j,b=a+N+1;idx.push(a,b,a+1,b,b+1,a+1)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  const m=new T.Mesh(g,mat);garment.add(m);return m;
+
+// --- Personaje ---
+let ch=null;   // {file,root,body,clips,mixer,...medidas}
+const GROUPS=[['head',/^head/i],['neck',/^neck/i],['arm',/(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)/i],['foot',/(foot|ball|toe)/i],['leg',/(thigh|calf|upleg|leg|shin)/i]];
+function measure(root){
+  let body=null;root.traverse(o=>{if(o.isSkinnedMesh&&(!body||o.geometry.attributes.position.count>body.geometry.attributes.position.count))body=o});
+  if(!body)throw Error('el personaje no tiene esqueleto');
+  root.updateMatrixWorld(true);
+  const bones=body.skeleton.bones,find=re=>bones.findIndex(b=>re.test(b.name.replace(/^mixamorig:?/i,'')));
+  const I={pelvis:find(/^(pelvis|hips)$/i),head:find(/^head$/i),neck:find(/^neck(_?0?1)?$/i),
+    armL:find(/^(upperarm_l|leftarm)$/i),armR:find(/^(upperarm_r|rightarm)$/i),handL:find(/^(hand_l|lefthand)$/i),handR:find(/^(hand_r|righthand)$/i),
+    thighL:find(/^(thigh_l|leftupleg)$/i),thighR:find(/^(thigh_r|rightupleg)$/i),footL:find(/^(foot_l|leftfoot)$/i),footR:find(/^(foot_r|rightfoot)$/i)};
+  if(Object.values(I).some(v=>v<0))throw Error('no reconozco sus huesos (funciona con personajes como los tuyos o de Mixamo)');
+  const J={};for(const k in I)J[k]=bones[I[k]].getWorldPosition(V(0,0,0));
+  const group=bones.map(b=>(GROUPS.find(g=>g[1].test(b.name))||['torso'])[0]);
+  const geo=body.geometry,P=geo.attributes.position,SI=geo.attributes.skinIndex,SW=geo.attributes.skinWeight,N=P.count;
+  const get4=(a,i)=>[a.getX(i),a.getY(i),a.getZ(i),a.getW(i)];
+  const toBind=body.matrixWorld.clone(),local=toBind.clone().invert();
+  const verts=[],key=new Map(),weld=[];
+  for(let i=0;i<N;i++){
+    const p=V(0,0,0).fromBufferAttribute(P,i).applyMatrix4(toBind);
+    const si=get4(SI,i),sw=get4(SW,i),sum=sw.reduce((a,b)=>a+b,0)||1;
+    const w={head:0,neck:0,arm:0,foot:0,leg:0,torso:0};si.forEach((b,j)=>w[group[b]]+=sw[j]/sum);
+    const k=p.x.toFixed(4)+','+p.y.toFixed(4)+','+p.z.toFixed(4);
+    if(!key.has(k)){key.set(k,weld.length);weld.push({p,n:V(0,0,0),adj:new Set()})}
+    verts.push({p,si,sw:sw.map(x=>x/sum),w,id:key.get(k)});
+  }
+  const ix=geo.index?geo.index.array:[...Array(N).keys()],tris=[];
+  for(let i=0;i<ix.length;i+=3){
+    const t=[ix[i],ix[i+1],ix[i+2]];tris.push(t);
+    const [a,b,c]=t.map(j=>verts[j].p),n=b.clone().sub(a).cross(c.clone().sub(a));
+    t.forEach(j=>{const v=weld[verts[j].id];v.n.add(n);t.forEach(o=>o!==j&&v.adj.add(verts[o].id))});
+  }
+  weld.forEach(v=>v.n.normalize());
+  return{body,I,J,verts,weld,tris,local};
 }
-function ring(y,r,mat,sx=1,sz=1,x=0){const m=new T.Mesh(new T.TorusGeometry(r,.009,8,48),mat);m.rotation.x=Math.PI/2;m.position.set(x,y,0);m.scale.set(sx,sz,1);garment.add(m)}
-function build(){
-  garment.children.forEach(m=>m.geometry.dispose());garment.clear();aspect=.55;
-  const type=el('rtype').value,len=+el('rlen').value,w=+el('rwide').value,slv=+el('rslv').value,e=w*.05,f=layers.front.mat,s=layers.side.mat;
-  const top=hem=>[[V(0,1.5,0),.065,.065],[V(0,1.46,0),.15+e/2,.09+e/2],[V(0,1.4,0),.215+e/2,.11+e/2],[V(0,1.28,0),.165+e,.125+e],[V(0,1.1,0),.15+e,.11+e],[V(0,hem,0),.175+e,.12+e]];
-  const sleeves=(amount,extra)=>{for(const k of [-1,1]){const a=V(k*.175,1.41,0),b=V(k*.345,.85,0),d=b.clone().sub(a),n=.18+amount*.8;
-    const end=a.clone().addScaledVector(d,n);loft([[a,.075+extra,.075+extra],[a.clone().addScaledVector(d,n/2),.062+extra,.062+extra],[end,.056+extra,.056+extra]],s,d.clone().negate());}};
-  if(type==='camiseta'){const hem=1.04-len*.22;loft(top(hem),f);sleeves(slv,e/2);ring(1.5,.065,trim)}
-  if(type==='sudadera'){const hem=1.0-len*.18;loft(top(hem).map(([c,x,z],i)=>[c,i?x+.015:x+.01,i?z+.015:z+.01]),f);sleeves(.7+slv*.3,.018+e/2);
-    ring(hem,.19+e,trim,1,(.135+e)/(.19+e));
-    const hood=new T.Mesh(new T.SphereGeometry(.14,32,16,0,Math.PI*2,0,Math.PI*.62),s);hood.position.set(0,1.53,-.11);hood.rotation.x=-2;garment.add(hood)}
-  if(type==='pantalon'){const hem=.62-len*.52;
-    loft([[V(0,1.06,0),.155+e,.11+e],[V(0,.97,0),.175+e,.12+e],[V(0,.87,0),.18+e,.11+e]],f);ring(1.06,.155+e,trim,1,(.11+e)/(.155+e));
-    for(const k of [-1,1]){const x=t=>k*(.095+(.9-t)*.032);loft([.9,.7,.5,hem].sort((a,b)=>b-a).map(y=>[V(x(y),y,0),.085+e-(.9-y)*.02,.09+e-(.9-y)*.025]),s)}}
-  if(type==='falda'||type==='vestido'){const hem=.75-len*.55,fl=.2+w*.25;
-    if(type==='vestido'){loft(top(1.04),f);sleeves(slv*.9,e/2);ring(1.5,.065,trim)}
-    loft([[V(0,1.07,0),.158+e,.118+e],[V(0,.92,0),.19+e,.14+e],[V(0,(.92+hem)/2,0),(.19+fl)/2+e,(.14+fl*.85)/2+e],[V(0,hem,0),fl+e,fl*.85+e]],type==='falda'?f:s);
-    ring(1.07,.16+e,trim,1,(.12+e)/(.16+e))}
-  if(type==='gorra'){const cap=new T.Mesh(new T.SphereGeometry(.128+e/3,40,20,0,Math.PI*2,0,Math.PI/2),f);cap.position.y=1.71;cap.scale.y=.85+len*.4;garment.add(cap);
-    const visor=new T.Mesh(new T.CylinderGeometry(.1,.1,.012,32,1,false,-Math.PI/2,Math.PI),trim);visor.position.set(0,1.714,.09);visor.scale.z=.8+w;garment.add(visor);
-    const knob=new T.Mesh(new T.SphereGeometry(.018,12,8),trim);knob.position.y=1.71+(.128+e/3)*(.85+len*.4);garment.add(knob)}
-  if(type==='zapatos')for(const k of [-1,1]){
-    const shoe=new T.Mesh(new T.CapsuleGeometry(.058+e/3,.11,8,24),f);shoe.rotation.x=Math.PI/2;shoe.position.set(k*.12,.058,.045);garment.add(shoe);
-    const sole=new T.Mesh(new T.BoxGeometry(.13+e,.025,.24),trim);sole.position.set(k*.12,.012,.045);garment.add(sole);
-    loft([[V(k*.12,.14+len*.22,0),.082+e/3,.082+e/3],[V(k*.12,.06,0),.076+e/3,.078+e/3]],s)}
-  texture();
+
+// --- Corte de prendas ---
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
+function arm(v){const s=v.p.x>ch.J.pelvis.x?(ch.J.armL.x>ch.J.pelvis.x?'L':'R'):(ch.J.armL.x>ch.J.pelvis.x?'R':'L');
+  const a=ch.J['arm'+s],b=ch.J['hand'+s],d=b.clone().sub(a),t=v.p.clone().sub(a).dot(d)/d.lengthSq();return{s,a,d,t}}
+function leg(v){const s=Math.abs(v.p.x-ch.J.thighL.x)<Math.abs(v.p.x-ch.J.thighR.x)?'L':'R';return{s,a:ch.J['thigh'+s],b:ch.J['foot'+s]}}
+// Para cada tipo: cuánto "dentro" de la prenda está un vértice (metros; negativo = fuera)
+function field(type,d){
+  const J=ch.J,neck=J.neck.y,hip=J.pelvis.y,knee=(J.thighL.y+J.footL.y)/2,ankle=J.footL.y;
+  if(type==='camiseta'||type==='sudadera'||type==='vestido'){
+    const hood=type==='sudadera',hem=type==='vestido'?hip+.075:design.falda.wear?hip+.08:hip+.06-d.len*.24;
+    const end=hood?.45+d.slv*.52:d.slv<.05?.05:.08+d.slv*.9;
+    return v=>{if(v.w.head>.4||v.w.leg>.5&&v.p.y<hem)return-1;
+      if(v.w.arm>.5){const a=arm(v);return(end-a.t)*a.d.length()}
+      const front=v.p.z>J.neck.z?1:0,r=Math.hypot(v.p.x-J.neck.x,(v.p.z-J.neck.z)*.8);
+      const collar=Math.max(r-(hood?.075:.085)-front*.012,neck-(hood?.02:.045)-front*.03-v.p.y);
+      return Math.min(collar,neck+.045-v.p.y,v.p.y-hem)};
+  }
+  if(type==='pantalon'){const waist=hip+.07,hem=mix(knee+.22,ankle+.03,d.len);
+    return v=>v.w.arm>.3?-1:Math.min(waist-v.p.y,v.p.y-hem)}
+  if(type==='zapatos'){const top=ankle+.02+d.len*.2;return v=>v.w.foot+v.w.leg>.5?top-v.p.y:-1}
+  return null;
 }
-const focus={gorra:[1.7,1.1],zapatos:[.15,1.1],pantalon:[.65,2.3],falda:[.75,2.4]};
-function frame(){const [y,d]=focus[el('rtype').value]||[1.15,2.1];R.controls.target.set(0,y,0);R.camera.position.set(d*.35,y+d*.15,d);R.controls.update()}
-const fields=['rtype','rpat','rc1','rc2','rlen','rwide','rslv','rtext','rsize','rpos'];
-for(const id of ['rlen','rwide','rslv'])el(id).oninput=build;
-for(const id of ['rpat','rc1','rc2','rtext','rsize','rpos'])el(id).oninput=texture;
-const clearPaint=()=>{for(const k in layers)layers[k].paint.getContext('2d').clearRect(0,0,1024,1024)};
-el('rtype').onchange=()=>{clearPaint();build();frame()};
+const noise=p=>Math.sin(p.y*75+Math.sin(p.x*31)*2.5)*Math.sin(p.x*23+p.z*29+p.y*11);
+function shell(type,d){
+  const f=field(type,d),{verts,weld,tris}=ch,val=verts.map(f);
+  const gap={camiseta:.011,sudadera:.022,vestido:.011,pantalon:.007,zapatos:.01}[type]+(design.pantalon.wear&&(type==='camiseta'||type==='sudadera')?.009:0),loose={camiseta:.03,sudadera:.035,vestido:.02,pantalon:.032,zapatos:.008}[type]*d.wide;
+  // Se suaviza el cuerpo para que la tela no marque cada músculo ni cada dedo
+  const used=new Set();verts.forEach((v,i)=>{if(val[i]>-.05)used.add(v.id)});
+  let pos=weld.map(w=>w.p.clone());
+  for(let it=0;it<(type==='zapatos'?22:type==='pantalon'?5:8);it++){const next=pos.slice();
+    used.forEach(i=>{const a=[...weld[i].adj];if(!a.length)return;const m=V(0,0,0);a.forEach(j=>m.add(pos[j]));next[i]=pos[i].clone().addScaledVector(weld[i].n,m.divideScalar(a.length).sub(pos[i]).dot(weld[i].n)*.6)});pos=next}
+  used.forEach(i=>{const w=weld[i],y=w.p.y,up=type==='pantalon'?clamp((ch.J.pelvis.y-y)/.4,0,1):type==='zapatos'?0:clamp((ch.J.neck.y-y)/.35,0,1);
+    const min=gap+loose*up,out=pos[i].clone().sub(w.p).dot(w.n);
+    const wr=type==='zapatos'?0:noise(w.p)*(.0015+.004*d.wide)*up*(d.fab==='Seda'||d.fab==='Cuero'?.6:1);
+    pos[i].addScaledVector(w.n,Math.max(min-out,loose*up*.5)+wr)});
+  // Recorte limpio de los bordes
+  const vert=i=>({p:pos[verts[i].id].clone(),f:val[i],si:verts[i].si,sw:verts[i].sw,w:verts[i].w,o:verts[i].p});
+  const lerp=(a,b,t)=>({p:a.p.clone().lerp(b.p,t),o:a.o.clone().lerp(b.o,t),f:mix(a.f,b.f,t),si:(t<.5?a:b).si,sw:(t<.5?a:b).sw,w:(t<.5?a:b).w});
+  const clip=(poly,fn)=>{const out=[];poly.forEach((a,i)=>{const b=poly[(i+1)%poly.length],x=fn(a),y=fn(b);if(x>=0)out.push(a);if(x>=0!==y>=0)out.push(lerp(a,b,x/(x-y)))});return out};
+  const band=type==='zapatos'?0:.016,parts={body:[],sleeve:[],trim:[]};
+  const fan=(poly,list)=>{for(let i=1;i+1<poly.length;i++)list.push([poly[0],poly[i],poly[i+1]])};
+  for(const t of tris){
+    if(t.every(i=>val[i]<0))continue;
+    const poly=clip(t.map(vert),v=>v.f);if(poly.length<3)continue;
+    const armed=t.filter(i=>verts[i].w.arm>.5).length>1;
+    const part=type==='pantalon'?(t.reduce((a,i)=>a+verts[i].p.y,0)/3<ch.J.thighL.y-.09?'sleeve':'body'):type==='zapatos'?(t.reduce((a,i)=>a+verts[i].p.y,0)/3<ch.J.footL.y-.035?'trim':'body'):armed?'sleeve':'body';
+    fan(clip(poly,v=>v.f-band),parts[part]);if(band)fan(clip(poly,v=>band-v.f),parts.trim);
+  }
+  return parts;
+}
+// Coordenadas de textura: el frente del cuerpo queda en el centro
+function uvFor(part,type,tri,range){
+  const J=ch.J,c=tri.reduce((a,v)=>a.add(v.o||v.p),V(0,0,0)).divideScalar(3),mean={p:c,w:tri[0].w};
+  const uv=tri.map(v=>{
+    if(part==='sleeve'&&type!=='pantalon'){const a=arm(mean),axis=a.d.clone().normalize(),r=v.o.clone().sub(a.a);r.addScaledVector(axis,-r.dot(axis));
+      const front=V(0,0,1).addScaledVector(axis,-axis.z).normalize(),side=axis.clone().cross(front);
+      return[Math.atan2(r.dot(side),r.dot(front))/(2*Math.PI)+.5,1-v.o.clone().sub(a.a).dot(axis)/a.d.length()]}
+    let cx=J.pelvis.x,cz=J.pelvis.z;
+    if(part==='sleeve'){const l=leg(mean);cx=l.a.x;cz=l.a.z}
+    return[Math.atan2(v.p.x-cx,v.p.z-cz)/(2*Math.PI)+.5,(v.p.y-range[0])/(range[1]-range[0])]});
+  const us=uv.map(x=>x[0]);if(Math.max(...us)-Math.min(...us)>.5)uv.forEach(x=>{if(x[0]<.5)x[0]+=1});
+  return uv;
+}
+function skinned(pos,uv,si,sw,mat){
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos.flatMap(p=>p.clone().applyMatrix4(ch.local).toArray()),3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv.flat(2),2));
+  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si.flat(),4));
+  g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw.flat(),4));
+  // Normales suaves aunque los triángulos no compartan vértices
+  const at=g.attributes.position,sum=new Map(),key=i=>[at.getX(i),at.getY(i),at.getZ(i)].map(v=>v.toFixed(4)).join();
+  for(let i=0;i<at.count;i+=3){const [a,b,c]=[0,1,2].map(k=>V(0,0,0).fromBufferAttribute(at,i+k)),n=b.sub(a).cross(c.sub(a));
+    for(let k=0;k<3;k++){const id=key(i+k);sum.has(id)?sum.get(id).add(n):sum.set(id,n.clone())}}
+  const nor=[];for(let i=0;i<at.count;i++)nor.push(...sum.get(key(i)).clone().normalize().toArray());
+  g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));
+  const m=new T.SkinnedMesh(g,mat),b=ch.body;
+  m.position.copy(b.position);m.quaternion.copy(b.quaternion);m.scale.copy(b.scale);b.parent.add(m);
+  m.bind(b.skeleton,b.bindMatrix);m.castShadow=true;m.frustumCulled=false;return m;
+}
+// Falda: tubo que sigue las medidas de la cadera y acompaña a los muslos
+function skirt(d,mat){
+  const J=ch.J,top=J.pelvis.y+.09,knee=(J.thighL.y+J.footL.y)/2,hem=mix(J.thighL.y-.24,J.footL.y+.12,d.len),S=48,H=20;
+  const body=ch.verts.filter(v=>v.w.arm<.2),rings=[];
+  for(let i=0;i<=H;i++){
+    const k=i/H,y=mix(top,hem,k),sy=Math.max(y,J.thighL.y-.1);
+    const s=body.filter(v=>Math.abs(v.p.y-sy)<.03),xs=s.map(v=>v.p.x),zs=s.map(v=>v.p.z);
+    const cx=(Math.max(...xs)+Math.min(...xs))/2,cz=(Math.max(...zs)+Math.min(...zs))/2,prev=rings[i-1],fl=k*k*(.04+d.wide*.22);
+    let rx=(Math.max(...xs)-Math.min(...xs))/2+.032,rz=(Math.max(...zs)-Math.min(...zs))/2+.036;
+    const k2=Math.max(1,...s.map(v=>Math.hypot((v.p.x-cx)/(rx-.004),(v.p.z-cz)/(rz-.004))));rx*=Math.min(k2,1.25);rz*=Math.min(k2,1.25);
+    if(prev){rx=Math.max(rx,prev.rx0);rz=Math.max(rz,prev.rz0)}
+    rings.push({y,k,cx,cz,rx0:rx,rz0:rz,rx:rx+fl,rz:rz+fl*.9});
+  }
+  const point=(i,j)=>{const r=rings[i],a=-Math.PI+j/S*Math.PI*2,pleat=1+Math.sin(a*14)*.035*r.k;
+    const p=V(r.cx+Math.sin(a)*r.rx*pleat,r.y,r.cz+Math.cos(a)*r.rz*pleat);
+    const leg=Math.pow(clamp((J.thighL.y+.09-r.y)/(J.thighL.y-knee),0,1),.6)*.96,left=clamp(.5+(p.x-J.pelvis.x)*Math.sign(J.thighL.x-J.pelvis.x)/.2,0,1);
+    return{p,uv:[j/S,1-r.k],si:[ch.I.pelvis,ch.I.thighL,ch.I.thighR,0],sw:[1-leg,leg*left,leg*(1-left),0]}};
+  const out={body:[],trim:[]};
+  for(let i=0;i<H;i++)for(let j=0;j<S;j++){const a=point(i,j),b=point(i+1,j),c=point(i+1,j+1),e=point(i,j+1);(i===0||i===H-1?out.trim:out.body).push([a,b,e],[b,c,e])}
+  return{out,height:top-hem,around:Math.PI*(rings[H].rx+rings[H].rz)};
+}
+function cap(d){
+  const J=ch.J,head=ch.verts.filter(v=>v.w.head>.6&&v.p.y>J.head.y+.11),box=new T.Box3().setFromPoints(head.map(v=>v.p)),c=box.getCenter(V(0,0,0)),s=box.getSize(V(0,0,0));
+  const y=box.max.y-s.y*(.78+d.len*.1),rx=s.x/2*1.08+.01+d.wide*.012,rz=s.z/2*1.08+.01+d.wide*.012,h=(box.max.y-y)*1.08+.016;
+  const make=(g,fix)=>{const n=g.toNonIndexed(),p=n.attributes.position,u=n.attributes.uv,tris=[];
+    for(let i=0;i<p.count;i+=3)tris.push([0,1,2].map(k=>({p:fix(V(0,0,0).fromBufferAttribute(p,i+k)),uv:[u.getX(i+k),u.getY(i+k)],si:[ch.I.head,0,0,0],sw:[1,0,0,0]})));return tris};
+  const dome=make(new T.SphereGeometry(1,48,20,-Math.PI*1.5,Math.PI*2,0,Math.PI/2),p=>V(c.x+p.x*rx,y+p.y*h,c.z+p.z*rz));
+  const visor=make(new T.CylinderGeometry(1,1,1,32,1,false,-Math.PI/2,Math.PI),p=>V(c.x+p.x*rx*.92,y+p.y*.009-Math.max(0,p.z)**2*.02,c.z+rz*.72+p.z*(.075+d.wide*.03)));
+  const knob=make(new T.SphereGeometry(.014,12,8),p=>p.add(V(c.x,y+h,c.z)));
+  return{out:{body:dome,trim:[...visor,...knob]},height:h*2,around:Math.PI*(rx+rz)};
+}
+function build(name=current){
+  const m=get(name),d=design[name];
+  m.meshes.forEach(x=>{x.parent&&x.parent.remove(x);x.geometry.dispose()});m.meshes=[];
+  if(!ch||!d.wear)return texture(name);
+  const add=(tris,part,uvs)=>{if(tris.length)m.meshes.push(skinned(tris.flatMap(t=>t.map(v=>v.p)),uvs||tris.map(t=>t.map(v=>v.uv)),tris.flatMap(t=>t.map(v=>v.si)),tris.flatMap(t=>t.map(v=>v.sw)),m.layers[part].mat))};
+  if(name!=='falda'&&name!=='gorra'){
+    const parts=shell(name,d),ys=parts.body.flat().map(v=>v.o.y),range=[Math.min(...ys),Math.max(...ys)];
+    const around=parts.body.flat().reduce((a,v)=>a+Math.hypot(v.o.x-ch.J.pelvis.x,v.o.z-ch.J.pelvis.z),0)/(ys.length||1)*2*Math.PI;
+    m.aspect.body=clamp((range[1]-range[0])/around,.2,1.2);
+    for(const part in parts)add(parts[part],part,parts[part].map(t=>uvFor(part,name,t,range)));
+  }
+  if(name==='falda'||name==='vestido'){const s=skirt(d,m);for(const part in s.out)add(s.out[part],name==='vestido'&&part==='body'?'sleeve':part);if(name==='falda')m.aspect.body=clamp(s.height/s.around,.2,1.2)}
+  if(name==='gorra'){const s=cap(d);for(const part in s.out)add(s.out[part],part);m.aspect.body=clamp(s.height/s.around,.2,1)}
+  texture(name);
+  if((name==='falda'||name==='pantalon')&&!rebuilding){rebuilding=true;['camiseta','sudadera'].forEach(n=>{if(design[n].wear)build(n)});rebuilding=false}
+}
+let rebuilding=false;
+const buildAll=()=>NAMES.forEach(build);
+
+// --- Cargar personajes ---
+let moving=false,mixer=null;
+const clock=new T.Clock();
+(function tick(){requestAnimationFrame(tick);const d=clock.getDelta();if(mixer&&moving&&el('rview').offsetParent)mixer.update(d)})();
+function unpose(){if(mixer)mixer.stopAllAction();if(ch){ch.rest.forEach(([o,p,q,s])=>{o.position.copy(p);o.quaternion.copy(q);o.scale.copy(s)});holder.updateMatrixWorld(true)}}
+function relax(){if(ch&&ch.clips.length){mixer.clipAction(ch.clips[0]).reset().play();mixer.update(0);holder.updateMatrixWorld(true)}}
+function still(){moving=false;unpose();relax();el('rmove').textContent='Ver en movimiento';el('rmove').classList.remove('on')}
+async function useChar(file){
+  msg('Cargando '+file.name+'…');
+  try{
+    const buf=await file.arrayBuffer();
+    const gltf=await new Promise((ok,no)=>new T.GLTFLoader().parse(buf,'',ok,no));
+    plain(gltf.scene);const rest=[];gltf.scene.traverse(o=>rest.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]));const info=measure(gltf.scene);
+    moving=false;holder.clear();NAMES.forEach(n=>get(n).meshes=[]);
+    ch={...info,file,root:gltf.scene,clips:gltf.animations,rest};unpose();extra=null;el('rextoff').hidden=true;
+    ch.root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+    holder.add(ch.root);mixer=new T.AnimationMixer(ch.root);buildAll();still();frame();sync();
+    msg('Elige una prenda y toca "Ponérsela".');
+  }catch(e){console.error(e);msg('No se pudo usar '+file.name+': '+e.message+'.')}
+}
+const pretty=n=>n.replace(/\.glb$/i,'').replace(/[-_]idle$/i,'').replace(/^\w/,c=>c.toUpperCase());
+const charList=()=>gallery('char',el('chars'),item=>useChar(item.data));
+el('cfile').onchange=async e=>{const list=[...e.target.files];e.target.value='';if(!list.length)return;
+  for(const f of list)await store('char',pretty(f.name),f,el('rmsg'),el('chars'),item=>useChar(item.data));
+  await useChar(list[0]);charList()};
+
+// --- Controles ---
+const focus={gorra:[1.62,1.1],zapatos:[.15,1.1],pantalon:[.65,2.2],falda:[.75,2.3]};
+function frame(){const [y,d]=focus[current]||[1.2,2];R.controls.target.set(0,y,0);R.camera.position.set(d*.3,y+d*.12,d);R.controls.update()}
+const INPUT={fab:'rfab',pat:'rpat',c1:'rc1',cs:'rcs',ct:'rct',c2:'rc2',len:'rlen',wide:'rwide',slv:'rslv'};
+function sync(){
+  const d=cur();for(const k in INPUT)el(INPUT[k]).value=d[k];
+  el('rwear').textContent=d.wear?'Quitársela':'Ponérsela';el('rwear').classList.toggle('main',!d.wear);
+  el('rdecals').textContent='';
+  d.decals.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.img?'🖼 Imagen '+(i+1):'🔤 '+x.text;b.classList.toggle('on',x===selected);b.onclick=()=>{selected=x;setPaint(false);sync()};el('rdecals').append(b)});
+  const s=d.decals.includes(selected)?selected:null;if(!s)selected=null;el('rdctl').hidden=!s;
+  if(s){el('dsize').value=s.size;el('drot').value=s.rot;el('dfont').value=s.font||'system-ui,sans-serif';el('dcolor').value=s.color||'#ffffff';el('dfont').hidden=el('dcolor').hidden=!!s.img}
+  R.controls.enabled=!painting&&!selected;
+}
+function wear(){
+  const d=cur();d.wear=true;
+  // Prendas que ocupan el mismo sitio se reemplazan
+  const clash={camiseta:['sudadera','vestido'],sudadera:['camiseta','vestido'],vestido:['camiseta','sudadera','falda','pantalon'],pantalon:['falda','vestido'],falda:['pantalon','vestido']}[current]||[];
+  clash.forEach(n=>{if(design[n].wear){design[n].wear=false;build(n)}});
+}
+for(const [k,id] of Object.entries(INPUT)){
+  const shape=['len','wide','slv','fab'].includes(k);
+  el(id)[shape?'onchange':'oninput']=()=>{cur()[k]=shape&&k!=='fab'?+el(id).value:el(id).value;shape?build():texture()};
+}
+el('rtype').onchange=()=>{current=el('rtype').value;selected=null;frame();sync()};
+el('rwear').onclick=()=>{if(!ch)return msg('Primero sube un personaje.');if(cur().wear)cur().wear=false;else wear();build();sync()};
+el('rmove').onclick=()=>{
+  if(!ch)return msg('Primero sube un personaje.');
+  if(moving)return still();
+  if(!ch.clips.length)return msg('Este personaje no trae animación. Usa "Animar con esta ropa".');
+  setPaint(false);selected=null;sync();moving=true;mixer.clipAction(ch.clips[0]).reset().play();el('rmove').textContent='Detener';el('rmove').classList.add('on');
+};
 const loadImg=url=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
-el('rimg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();
-  rd.onload=async()=>{try{const i=await loadImg(rd.result);
-    // Se reduce la imagen para que el guardado no ocupe demasiado
-    const k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
-    imageURL=c.toDataURL();image=c;texture()}catch(x){el('rmsg').textContent='No se pudo leer la imagen.'}};
-  rd.readAsDataURL(f)};
-el('rnoimg').onclick=()=>{image=null;imageURL='';texture()};
-el('rclear').onclick=()=>{clearPaint();texture()};
-el('rpaint').onclick=()=>{painting=!painting;el('rpaint').classList.toggle('on',painting);el('rpaint').textContent='Pincel: '+(painting?'encendido':'apagado');R.controls.enabled=!painting;
-  el('rmsg').textContent=painting?'Pinta con el dedo sobre la prenda. Apaga el pincel para girarla.':''};
-let last=null;
-function dab(e){
-  const hit=pick(R,e,garment.children);if(!hit||!hit.uv){last=null;return}
-  const key=Object.keys(layers).find(k=>layers[k].mat===hit.object.material);if(!key){last=null;return}
-  const g=layers[key].paint.getContext('2d'),x=hit.uv.x*1024,y=(1-hit.uv.y)*1024;
-  g.strokeStyle=el('rbc').value;g.lineWidth=+el('rbs').value;g.lineCap='round';g.beginPath();
-  const join=last&&last.o===hit.object&&Math.hypot(x-last.x,y-last.y)<150;
-  g.moveTo(join?last.x:x,join?last.y:y);g.lineTo(x+.1,y);g.stroke();last={o:hit.object,x,y};texture();
+function addDecal(x){
+  if(!ch)return msg('Primero sube un personaje.');
+  if(!cur().wear){wear();build()}still();painting=false;setPaint(false);
+  selected={x:512,y:330+cur().decals.length*120%480,size:1,rot:0,...x};cur().decals.push(selected);texture();sync();
 }
-let down=false;
-R.dom.addEventListener('pointerdown',e=>{if(painting){down=true;last=null;R.dom.setPointerCapture(e.pointerId);dab(e)}});
-R.dom.addEventListener('pointermove',e=>{if(down)dab(e)});
+el('rimg').onchange=async e=>{const list=[...e.target.files];e.target.value='';
+  for(const f of list){const url=URL.createObjectURL(f);try{const i=await loadImg(url),k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');
+    c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);addDecal({img:c,size:.8})}catch(x){msg('No se pudo leer la imagen.')}URL.revokeObjectURL(url)}};
+el('raddt').onclick=()=>{const t=el('rtext').value.trim();if(!t)return msg('Escribe el texto primero.');addDecal({text:t,font:'system-ui,sans-serif',color:'#ffffff'});el('rtext').value=''};
+el('dsize').oninput=()=>{selected.size=+el('dsize').value;texture()};
+el('drot').oninput=()=>{selected.rot=+el('drot').value;texture()};
+el('dfont').onchange=()=>{selected.font=el('dfont').value;texture()};
+el('dcolor').oninput=()=>{selected.color=el('dcolor').value;texture()};
+el('ddel').onclick=()=>{const a=cur().decals;a.splice(a.indexOf(selected),1);selected=null;texture();sync()};
+el('ddone').onclick=()=>{selected=null;sync()};
+function setPaint(on){painting=on;el('rpaint').classList.toggle('on',on);el('rpaint').textContent='Pincel: '+(on?'encendido':'apagado');R.controls.enabled=!on&&!selected}
+el('rpaint').onclick=()=>{if(!painting){still();selected=null}setPaint(!painting);sync();msg(painting?'Pinta con el dedo sobre la prenda. Apaga el pincel para girar.':'')};
+el('rclear').onclick=()=>{for(const L of Object.values(get(current).layers))L.paint.getContext('2d').clearRect(0,0,1024,1024);texture()};
+// Tocar la prenda: colocar el estampado elegido o pintar
+let down=false,last=null,queued=false;
+const refresh=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;texture()})};
+function touch(e){
+  const m=get(current),hit=pick(R,e,m.meshes);if(!hit||!hit.uv){last=null;return}
+  const key=Object.keys(m.layers).find(k=>m.layers[k].mat===hit.object.material);
+  const x=(hit.uv.x%1)*1024,y=(1-hit.uv.y)*1024;
+  if(painting){
+    const g=m.layers[key].paint.getContext('2d'),join=last&&last.o===hit.object&&Math.hypot(x-last.x,y-last.y)<150;
+    g.strokeStyle=el('rbc').value;g.lineWidth=+el('rbs').value;g.lineCap='round';g.beginPath();g.moveTo(join?last.x:x,join?last.y:y);g.lineTo(x+.1,y);g.stroke();last={o:hit.object,x,y};
+  }else if(selected&&key==='body'){selected.x=x;selected.y=y}
+  refresh();
+}
+R.dom.addEventListener('pointerdown',e=>{if(painting||selected){down=true;last=null;R.dom.setPointerCapture(e.pointerId);touch(e)}});
+R.dom.addEventListener('pointermove',e=>{if(down)touch(e)});
 for(const n of ['pointerup','pointercancel'])R.dom.addEventListener(n,()=>down=false);
-el('rman').onclick=()=>{mannequin.visible=!mannequin.visible;el('rman').classList.toggle('on',mannequin.visible);el('rman').textContent='Maniquí: '+(mannequin.visible?'sí':'no')};
-const garmentName=()=>el('rtype').selectedOptions[0].text+(el('rtext').value.trim()?' '+el('rtext').value.trim():'');
-async function openGarment(item){
-  const d=item.data;fields.forEach(id=>el(id).value=d[id]);imageURL=d.image;image=imageURL?await loadImg(imageURL):null;clearPaint();
-  for(const k in layers)if(d.paint[k])layers[k].paint.getContext('2d').drawImage(await loadImg(d.paint[k]),0,0);
-  build();frame();el('rmsg').textContent='Abierto: '+item.name;
+// Con un estampado elegido se puede seguir girando desde fuera de la prenda
+R.dom.addEventListener('pointerdown',e=>{if(selected&&!painting)R.controls.enabled=!pick(R,e,get(current).meshes)},true);
+
+// --- Prenda 3D ya hecha (con los mismos nombres de huesos) ---
+let extra=null;
+const removeExtra=()=>{if(extra)extra.forEach(m=>m.parent.remove(m));extra=null;el('rextoff').hidden=true};
+el('rext').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!ch)return msg('Primero sube un personaje.');
+  try{
+    still();const buf=await f.arrayBuffer(),g=await new Promise((ok,no)=>new T.GLTFLoader().parse(buf,'',ok,no));
+    const byName=new Map(ch.body.skeleton.bones.map(b=>[b.name,b])),list=[];
+    plain(g.scene);g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isSkinnedMesh)list.push(o)});
+    if(!list.length)throw Error('no trae esqueleto');
+    if(list.some(m=>m.skeleton.bones.some(b=>!byName.has(b.name))))throw Error('sus huesos no coinciden con los del personaje');
+    removeExtra();extra=list;
+    list.forEach(m=>{const sk=new T.Skeleton(m.skeleton.bones.map(b=>byName.get(b.name)),m.skeleton.boneInverses);ch.body.parent.add(m);m.bind(sk,m.bindMatrix);m.castShadow=true;m.frustumCulled=false});
+    el('rextoff').hidden=false;msg('Prenda puesta.');
+  }catch(x){msg('No se pudo poner la prenda: '+x.message+'.')}};
+el('rextoff').onclick=removeExtra;
+
+// --- Salida ---
+async function dressed(){
+  still();unpose();
+  try{return await new Promise((ok,no)=>new T.GLTFExporter().parse(ch.root,ok,no,{binary:true,animations:ch.clips,onlyVisible:false}))}finally{relax()}
+}
+const outName=()=>fileName(pretty(ch.file.name)+' vestido','personaje');
+el('rdown').onclick=async()=>{if(!ch)return msg('Primero sube un personaje.');
+  try{download(new Blob([await dressed()],{type:'model/gltf-binary'}),outName()+'.glb');msg('Descarga lista.')}catch(e){msg('No se pudo exportar: '+(e.message||e))}};
+el('ranim').onclick=async()=>{if(!ch)return msg('Primero sube un personaje.');
+  try{const file=new File([await dressed()],outName()+'.glb');location.hash='anim';run(async()=>{await window.abrirPersonaje([file])})}catch(e){msg('No se pudo preparar: '+(e.message||e))}};
+el('rpng').onclick=()=>{R.renderer.render(R.scene,R.camera);R.dom.toBlob(b=>download(b,(ch?outName():'ropa')+'.png'))};
+function openOutfit(item){
+  if(!ch)return msg('Primero elige un personaje.');
+  still();selected=null;
+  Promise.all(NAMES.map(async n=>{const d=item.data[n];design[n]={...d.design,decals:await Promise.all(d.design.decals.map(async x=>x.img?{...x,img:await loadImg(x.img)}:{...x}))};
+    for(const k in get(n).layers){const g=get(n).layers[k].paint.getContext('2d');g.clearRect(0,0,1024,1024);if(d.paint[k])g.drawImage(await loadImg(d.paint[k]),0,0)}}))
+  .then(()=>{buildAll();sync();msg('Conjunto: '+item.name)});
 }
 el('rsave').onclick=()=>{
-  const name=prompt('Nombre del diseño',garmentName());if(!name)return;
-  const data={image:imageURL,paint:{}};fields.forEach(id=>data[id]=el(id).value);
-  for(const k in layers)data.paint[k]=layers[k].paint.toDataURL();
-  store('ropa',name.trim(),data,el('rmsg'),el('rlist'),openGarment);
+  const name=prompt('Nombre del conjunto','Mi conjunto');if(!name)return;
+  const data={};for(const n of NAMES){const L=get(n).layers;data[n]={design:{...design[n],decals:design[n].decals.map(x=>x.img?{...x,img:x.img.toDataURL?x.img.toDataURL():x.img.src}:{...x})},paint:{}};for(const k in L)data[n].paint[k]=L[k].paint.toDataURL()}
+  store('conjunto',name.trim(),data,el('rmsg'),el('rlist'),openOutfit);
 };
-el('rpng').onclick=()=>{R.renderer.render(R.scene,R.camera);R.dom.toBlob(b=>download(b,fileName(garmentName(),'prenda')+'.png'))};
-el('rdown').onclick=()=>exportGLB(garment,fileName(garmentName(),'prenda'),el('rmsg'));
-build();frame();gallery('ropa',el('rlist'),openGarment);
+sync();frame();charList();gallery('conjunto',el('rlist'),openOutfit);
 
 /* ================= OBJETOS ================= */
 const O=stage('oview',[4,3.5,5],[0,.6,0]);
@@ -608,7 +874,7 @@ const SHAPES={
   rueda:['Rueda',()=>new T.CylinderGeometry(.5,.5,1,32).rotateX(Math.PI/2)],
   aro:['Aro',()=>new T.TorusGeometry(.38,.12,16,40)]
 };
-let selected=null,history=[];
+let chosen=null,history=[];
 function mesh(d){
   const g=SHAPES[d.t][1]();if(d.t==='techo')g.computeVertexNormals();
   const m=new T.Mesh(g,new T.MeshStandardMaterial({roughness:.7}));m.material.color.set(d.c).convertSRGBToLinear();
@@ -616,9 +882,9 @@ function mesh(d){
 }
 const snapshot=()=>world.children.map(m=>({t:m.userData.t,c:m.userData.c,p:m.position.toArray(),r:[m.rotation.x,m.rotation.y,m.rotation.z].map(v=>v*180/Math.PI),s:m.scale.toArray()}));
 const remember=()=>{history.push(snapshot());if(history.length>60)history.shift()};
-function select(m){selected=m;world.children.forEach(x=>x.material.emissive.set(x===m?0x333333:0));if(m){gizmo.attach(m);el('ocolor').value=m.userData.c}else gizmo.detach()}
+function select(m){chosen=m;world.children.forEach(x=>x.material.emissive.set(x===m?0x333333:0));if(m){gizmo.attach(m);el('ocolor').value=m.userData.c}else gizmo.detach()}
 function restoreParts(parts){select(null);world.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});world.clear();parts.forEach(mesh)}
-function need(){if(!selected)el('omsg').textContent='Primero toca una pieza para seleccionarla.';return selected}
+function need(){if(!chosen)el('omsg').textContent='Primero toca una pieza para seleccionarla.';return chosen}
 function toFloor(m){m.updateMatrixWorld(true);m.position.y-=new T.Box3().setFromObject(m,true).min.y}
 for(const t in SHAPES){const b=document.createElement('button');b.textContent='+ '+SHAPES[t][0];
   b.onclick=()=>{remember();const s=t==='rueda'?[.6,.6,.25]:[1,1,1],m=mesh({t,c:el('ocolor').value,p:[0,0,0],r:[0,0,0],s});toFloor(m);select(m);el('omsg').textContent=SHAPES[t][0]+' añadida.'};el('oshapes').append(b)}
@@ -628,11 +894,11 @@ O.dom.addEventListener('pointerdown',e=>start=gizmo.axis?null:[e.clientX,e.clien
 O.dom.addEventListener('pointerup',e=>{if(!start||gizmo.dragging||Math.hypot(e.clientX-start[0],e.clientY-start[1])>8)return;const h=pick(O,e,world.children);select(h?h.object:null)});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{gizmo.setMode(b.dataset.mode);document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b))});
 let coloring=false;
-el('ocolor').oninput=()=>{if(!selected)return;if(!coloring){remember();coloring=true}selected.userData.c=el('ocolor').value;selected.material.color.set(el('ocolor').value).convertSRGBToLinear()};
+el('ocolor').oninput=()=>{if(!chosen)return;if(!coloring){remember();coloring=true}chosen.userData.c=el('ocolor').value;chosen.material.color.set(el('ocolor').value).convertSRGBToLinear()};
 el('ocolor').onchange=()=>coloring=false;
-el('odup').onclick=()=>{if(!need())return;remember();const d=snapshot()[world.children.indexOf(selected)];d.p[0]+=.5;d.p[2]+=.5;select(mesh(d))};
-el('ofloor').onclick=()=>{if(!need())return;remember();toFloor(selected)};
-el('odel').onclick=()=>{if(!need())return;remember();const m=selected;select(null);world.remove(m);m.geometry.dispose();m.material.dispose()};
+el('odup').onclick=()=>{if(!need())return;remember();const d=snapshot()[world.children.indexOf(chosen)];d.p[0]+=.5;d.p[2]+=.5;select(mesh(d))};
+el('ofloor').onclick=()=>{if(!need())return;remember();toFloor(chosen)};
+el('odel').onclick=()=>{if(!need())return;remember();const m=chosen;select(null);world.remove(m);m.geometry.dispose();m.material.dispose()};
 el('oundo').onclick=()=>{if(history.length)restoreParts(history.pop())};
 // Plantillas: [pieza, color, posición, tamaño, giro]
 const part=(t,c,p,s,r=[0,0,0])=>({t,c,p,s,r});

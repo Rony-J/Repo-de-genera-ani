@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generador de Animaciones 3D</title>
+<style>
+:root{color-scheme:dark;--bg:#15161c;--panel:#21232d;--line:#383b4a;--text:#eef0f6;--mute:#a2a7ba;--go:#ffb547}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:12px;display:grid;gap:10px}
+h1{font-size:1.25rem;margin:0}
+h2{font-size:1rem;margin:6px 0 0}
+#view{height:52vh;min-height:300px;border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none}
+canvas{display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.file{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}
+.main,button.on{background:var(--go);border-color:var(--go);color:#1b1300;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.file:focus-within,button:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--go)}
+#msg{padding:10px 12px;border-radius:10px;background:var(--panel);color:var(--mute)}
+#msg.bad{color:#ffb3a8;border:1px solid #a5483d}
+small{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Generador de Animaciones 3D</h1>
+<div class="row">
+<label class="file main">Subir personaje<input id="model" type="file" multiple accept=".glb,.gltf,.fbx,.bin,.png,.jpg,.jpeg"></label>
+<label class="file">Añadir animación propia<input id="extra" type="file" multiple accept=".glb,.fbx"></label>
+</div>
+<small>Si usas GLTF, selecciona a la vez el .gltf, su .bin y sus texturas.</small>
+<div id="view"></div>
+<div id="msg" role="status">Sube un personaje GLB, GLTF o FBX.</div>
+<h2>Animaciones</h2>
+<div id="anims" class="row"><small>Aparecerán al cargar un personaje con esqueleto.</small></div>
+<div class="row">
+<button id="play" disabled>Pausar</button>
+<button id="loop" class="on">Repetir: sí</button>
+<input id="speed" type="range" min="0.1" max="2" step="0.1" value="1" aria-label="Velocidad">
+<span id="spv">1.0×</span>
+</div>
+<button id="down" class="main" disabled>Descargar GLB animado</button>
+<h2>Proyectos guardados en este navegador</h2>
+<div id="projects" class="row"></div>
+<div class="row"><button id="wipe">Borrar proyectos guardados</button></div>
+<small>Tus archivos no se suben a ningún servidor. Solo se descargan de internet las librerías y la biblioteca de animaciones (RobotExpressive, CC0).</small>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/libs/fflate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/FBXLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/exporters/GLTFExporter.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const LIB='https://cdn.jsdelivr.net/gh/mrdoob/three.js@r147/examples/models/gltf/RobotExpressive/RobotExpressive.glb';
+const BASE={Idle:'Quieto',Walking:'Caminar',Running:'Correr',Jump:'Saltar',Sitting:'Sentarse',Dance:'Bailar',Wave:'Saludar'};
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
+if(!window.THREE||!THREE.GLTFLoader){say('No se pudieron cargar las librerías 3D. Revisa tu conexión y recarga.',1);throw 0}
+
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(45,1,.01,200);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+$('view').append(renderer.domElement);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+camera.position.set(0,1.5,4.5);controls.target.set(0,1,0);controls.update();
+const sun=new THREE.DirectionalLight(0xffffff,1);sun.position.set(2,4,3);
+const holder=new THREE.Group();
+scene.add(new THREE.HemisphereLight(0xffffff,0x444455,1),sun,new THREE.GridHelper(8,16,0x555a70,0x30323f),holder);
+new ResizeObserver(()=>{const w=$('view').clientWidth,h=$('view').clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}).observe($('view'));
+
+let model,mixer,action,clip,rest=[],clips={},files=[],extras=[],library,paused=false,busy=false;
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{const d=clock.getDelta();if(mixer&&!paused)mixer.update(d*+$('speed').value);renderer.render(scene,camera)});
+
+// Lee un archivo local; los recursos externos del GLTF se resuelven con los demás archivos elegidos
+async function load(main,all){
+  const urls={},manager=new THREE.LoadingManager();
+  all.forEach(f=>urls[f.name.toLowerCase()]=URL.createObjectURL(f));
+  manager.setURLModifier(u=>{const n=decodeURIComponent(u).split(/[\\/]/).pop().toLowerCase();return u.startsWith('blob:')&&!urls[n]?u:urls[n]||u});
+  const ext=main.name.split('.').pop().toLowerCase(),buf=await main.arrayBuffer();
+  if(ext==='fbx'){const o=new THREE.FBXLoader(manager).parse(buf,'');return{scene:o,animations:o.animations}}
+  return new Promise((ok,no)=>new THREE.GLTFLoader(manager).parse(buf,'',ok,no));
+}
+
+// --- Retargeting ---
+const ROLES=[['hips',/^(hips|hip|pelvis)$/],['spine',/^(abdomen|spine|spine01)$/],['chest',/^(torso|chest|spine2|spine02|spine03|upperchest)$/],['neck',/^(neck|neck01)$/],['head',/^head$/]];
+for(const [s,S,W] of [['L','l','left'],['R','r','right']]){
+  const re=(a)=>new RegExp(`^((${a})${S}|(${W}|${S})(${a}))$`);
+  ROLES.push(['shoulder'+s,re('shoulder|clavicle')],['arm'+s,re('upperarm|arm')],['fore'+s,re('lowerarm|forearm')],['hand'+s,re('hand|palm2|middle1')],['up'+s,re('upperleg|upleg|thigh')],['leg'+s,re('lowerleg|leg|calf|shin')],['foot'+s,re('foot')]);
+}
+const key=n=>n.toLowerCase().replace(/^mixamorig\d*/,'').replace(/_\d+$/,m=>/(spine|neck)_0\d$/i.test(n)?m:'').replace(/[^a-z0-9]/g,'').replace(/^jbip[c]?/,'');
+function mapBones(root,onlyBones){
+  const m={};
+  root.traverse(o=>{if(o.isMesh||(onlyBones&&!o.isBone))return;const k=key(o.name),r=ROLES.find(r=>r[1].test(k));if(r&&(!m[r[0]]||(o.isBone&&!m[r[0]].isBone)))m[r[0]]=o});
+  return m;
+}
+const wp=o=>o.getWorldPosition(new THREE.Vector3()),wq=o=>o.getWorldQuaternion(new THREE.Quaternion());
+const restore=()=>{mixer&&mixer.stopAllAction();rest.forEach(([o,p,q,s])=>{o.position.copy(p);o.quaternion.copy(q);o.scale.copy(s)});holder.updateMatrixWorld(true)};
+
+function retarget(src,anim){
+  restore();src.scene.updateMatrixWorld(true);
+  const s=mapBones(src.scene),t=mapBones(model,true),roles=Object.keys(t).filter(r=>s[r]);
+  const order=[];model.traverse(o=>{const r=roles.find(r=>t[r]===o);if(r)order.push(r)});
+  const align={},child={arm:'fore',fore:'hand',up:'leg',leg:'foot'};
+  for(const r of order){
+    const base=r.slice(0,-1),side=r.slice(-1),c=child[base]&&child[base]+side;
+    let a=new THREE.Quaternion();
+    if(c&&s[c]&&t[c])a.setFromUnitVectors(wp(t[c]).sub(wp(t[r])).normalize(),wp(s[c]).sub(wp(s[r])).normalize());
+    else if(base==='hand'&&align['fore'+side])a=align['fore'+side].a;
+    align[r]={a,src:wq(s[r]).invert(),tgt:wq(t[r])};
+  }
+  const height=m=>wp(m.hips).y-Math.min(wp(m.footL||m.upL).y,wp(m.footR||m.upR).y);
+  const ratio=height(t)/(height(s)||1),s0=wp(s.hips),t0=wp(t.hips);
+  const sm=new THREE.AnimationMixer(src.scene);sm.clipAction(anim).play();
+  const n=Math.max(2,Math.ceil(anim.duration*30)+1),times=[],pos=[],rot={};
+  order.forEach(r=>rot[r]=[]);
+  for(let i=0;i<n;i++){
+    const time=anim.duration*i/(n-1);times.push(time);
+    sm.setTime(Math.min(time,anim.duration-1e-4));src.scene.updateMatrixWorld(true);
+    for(const r of order){
+      const b=t[r],A=align[r];
+      if(r==='hips'){const p=wp(s.hips).sub(s0).multiplyScalar(ratio).add(t0);b.position.copy(b.parent.worldToLocal(p));pos.push(...b.position.toArray())}
+      const want=wq(s[r]).multiply(A.src).multiply(A.a).multiply(A.tgt);
+      b.quaternion.copy(wq(b.parent).invert().multiply(want));b.updateMatrixWorld(true);
+      rot[r].push(...b.quaternion.toArray());
+    }
+  }
+  sm.stopAllAction();sm.uncacheRoot(src.scene);restore();
+  const tracks=order.map(r=>new THREE.QuaternionKeyframeTrack(t[r].uuid+'.quaternion',times,rot[r]));
+  tracks.push(new THREE.VectorKeyframeTrack(t.hips.uuid+'.position',times,pos));
+  return new THREE.AnimationClip(anim.name,anim.duration,tracks);
+}
+const humanoid=root=>{const m=mapBones(root,true);return['hips','upL','upR','armL','armR'].every(r=>m[r])};
+
+// --- Interfaz ---
+function play(name){
+  restore();clip=clips[name];action=mixer.clipAction(clip);
+  action.setLoop($('loop').classList.contains('on')?THREE.LoopRepeat:THREE.LoopOnce);action.clampWhenFinished=true;
+  action.reset().play();paused=false;$('play').textContent='Pausar';$('play').disabled=$('down').disabled=false;
+  [...$('anims').children].forEach(b=>b.classList.toggle('on',b.dataset.n===name));
+}
+function addClip(name,c){
+  if(!c.tracks.length)return;
+  if(!Object.keys(clips).length)$('anims').textContent='';
+  let n=name,i=2;while(clips[n])n=name+' '+i++;
+  clips[n]=c;const b=document.createElement('button');b.textContent=b.dataset.n=n;b.onclick=()=>{play(n);save()};$('anims').append(b);
+}
+async function addExtra(f){
+  try{
+    const src=await load(f,[f]);
+    if(!src.animations.length)throw Error('no contiene animaciones');
+    if(!mapBones(src.scene).hips)throw Error('no se reconoce su esqueleto');
+    src.animations.forEach((a,i)=>addClip(f.name.replace(/\.\w+$/,'')+(i?' '+(i+1):''),retarget(src,a)));
+    return true;
+  }catch(e){say(`${f.name}: ${e.message}.`,1);return false}
+}
+async function open(list,extraList=[]){
+  const main=list.find(f=>/\.(glb|gltf|fbx)$/i.test(f.name));
+  if(!main)return say('Archivo no compatible. Elige un GLB, GLTF o FBX.',1);
+  say('Cargando personaje…');
+  let data;
+  try{data=await load(main,list)}catch(e){return say('No se pudo cargar. El archivo puede estar dañado, usar compresión Draco/KTX2 o faltarle el .bin o las texturas.',1)}
+  restore();holder.clear();holder.scale.setScalar(1);holder.position.set(0,0,0);
+  model=data.scene;holder.add(model);holder.updateMatrixWorld(true);
+  clips={};action=clip=null;files=list;extras=[];rest=[];
+  model.traverse(o=>{rest.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]);if(o.isMesh)o.frustumCulled=false});
+  mixer=new THREE.AnimationMixer(model);
+  $('anims').innerHTML='<small>No hay animaciones disponibles.</small>';$('play').disabled=$('down').disabled=true;
+  let rigged=false;model.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton.bones.length)rigged=true});
+  const box=new THREE.Box3();
+  if(rigged)model.traverse(o=>{if(o.isBone)box.expandByPoint(wp(o))});else box.setFromObject(model);
+  const size=box.getSize(new THREE.Vector3()),k=1.8/(Math.max(size.x,size.y,size.z)||1),c=box.getCenter(new THREE.Vector3());
+  holder.scale.setScalar(k);holder.position.set(-c.x*k,-box.min.y*k,-c.z*k);holder.updateMatrixWorld(true);
+  if(!rigged)return say('Este personaje no tiene esqueleto (rig). Necesita uno antes de aplicar animaciones; puedes crearlo en Mixamo o Blender.',1),save();
+  data.animations.forEach((a,i)=>addClip('Propia: '+(a.name||i+1),a));
+  if(!humanoid(model))say('Tiene esqueleto, pero no reconozco sus huesos como humanoide. Solo están las animaciones del propio archivo.',1);
+  else try{
+    say('Adaptando animaciones a tu esqueleto…');
+    library=library||await new Promise((ok,no)=>new THREE.GLTFLoader().load(LIB,ok,null,no));
+    for(const [id,label] of Object.entries(BASE)){
+      const a=library.animations.find(a=>a.name===id);
+      if(a)addClip(label,retarget(library,a));
+    }
+    say('Personaje con esqueleto. Elige una animación.');
+  }catch(e){library=null;say('No se pudo cargar la biblioteca de animaciones. Revisa tu conexión y vuelve a subir el personaje.',1)}
+  for(const f of extraList)if(await addExtra(f))extras.push(f);
+}
+
+// --- Proyectos (IndexedDB) ---
+const db=new Promise((ok,no)=>{const r=indexedDB.open('anim3d',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'name'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function tx(mode,fn){const t=(await db).transaction('p',mode),r=fn(t.objectStore('p'));return new Promise((ok,no)=>{t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
+async function save(){
+  const main=files.find(f=>/\.(glb|gltf|fbx)$/i.test(f.name));if(!main)return;
+  const anim=Object.keys(clips).find(n=>clips[n]===clip);
+  try{await tx('readwrite',s=>s.put({name:main.name,files,extras,anim,speed:$('speed').value}));await list()}catch(e){say('No se pudo guardar el proyecto en este navegador (puede faltar espacio).',1)}
+}
+async function list(){
+  try{
+    const all=await tx('readonly',s=>s.getAll());
+    $('projects').textContent=all.length?'':'Todavía no hay proyectos.';
+    all.forEach(p=>{const b=document.createElement('button');b.textContent=p.name;b.onclick=()=>run(async()=>{
+      $('speed').value=p.speed;$('speed').oninput();await open(p.files,p.extras);if(clips[p.anim])play(p.anim)});$('projects').append(b)});
+  }catch(e){$('projects').textContent='Este navegador no permite guardar proyectos.'}
+}
+// Evita dos cargas a la vez
+async function run(fn){if(busy)return;busy=true;try{await fn()}catch(e){console.error(e);say('Ocurrió un error: '+e.message,1)}busy=false}
+
+$('model').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)run(async()=>{await open(f);await save()})};
+$('extra').onchange=e=>{const f=[...e.target.files];e.target.value='';run(async()=>{
+  let rigged=false;model&&model.traverse(o=>{if(o.isSkinnedMesh)rigged=true});
+  if(!rigged||!humanoid(model))return say('Primero sube un personaje con esqueleto humanoide.',1);
+  for(const x of f)if(await addExtra(x)){extras.push(x);say('Animación añadida.')}
+  await save()})};
+$('play').onclick=()=>{
+  if(!action.isRunning()&&!paused){action.reset().play();return}
+  paused=!paused;$('play').textContent=paused?'Reproducir':'Pausar';
+};
+$('loop').onclick=()=>{const on=$('loop').classList.toggle('on');$('loop').textContent='Repetir: '+(on?'sí':'no');if(clip)play(Object.keys(clips).find(n=>clips[n]===clip))};
+$('speed').oninput=()=>$('spv').textContent=(+$('speed').value).toFixed(1)+'×';
+$('speed').onchange=save;
+$('wipe').onclick=()=>{
+  const b=$('wipe');
+  if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toca otra vez para borrar todo';setTimeout(()=>{delete b.dataset.ok;b.textContent='Borrar proyectos guardados'},3000);return}
+  tx('readwrite',s=>s.clear()).then(list).then(()=>say('Proyectos borrados.')).catch(()=>say('No se pudieron borrar.',1));
+};
+$('down').onclick=()=>run(async()=>{
+  const current=Object.keys(clips).find(n=>clips[n]===clip);
+  restore();
+  try{
+    const glb=await new Promise((ok,no)=>new THREE.GLTFExporter().parse(model,ok,no,{binary:true,animations:[clip],onlyVisible:false}));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([glb],{type:'model/gltf-binary'}));
+    a.download=`personaje-${current.replace(/[^\wáéíóúñ]+/gi,'-')}.glb`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+    say('Descarga lista.');
+  }catch(e){say('No se pudo exportar: '+(e.message||e),1)}
+  play(current);
+});
+list();
+</script>
+</body>
+</html>

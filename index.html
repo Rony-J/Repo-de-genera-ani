@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Generador de Animaciones 3D</title>
+<title>Estudio 3D</title>
 <style>
 :root{color-scheme:dark;--bg:#15161c;--panel:#21232d;--line:#383b4a;--text:#eef0f6;--mute:#a2a7ba;--go:#ffb547}
 *{box-sizing:border-box}
@@ -23,10 +23,30 @@ input[type=range]{flex:1;min-width:120px;accent-color:var(--go)}
 #msg{padding:10px 12px;border-radius:10px;background:var(--panel);color:var(--mute)}
 #msg.bad{color:#ffb3a8;border:1px solid #a5483d}
 small{color:var(--mute)}
+[hidden]{display:none!important}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:8px}
+.card{text-align:left;padding:22px 18px;border-radius:16px;display:grid;gap:6px}
+.card:hover{border-color:var(--go)}
+.card b{font-size:1.15rem}.card i{font-style:normal;font-size:2.4rem}
+.back{justify-self:start}
+.stage{height:50vh;min-height:300px;border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none}
+input[type=color]{width:52px;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:3px}
+select,input[type=text]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;max-width:100%}
+.ctl{display:flex;gap:8px;align-items:center}.ctl span{width:100px;color:var(--mute)}
 </style>
 </head>
 <body>
-<main>
+<main id="home">
+<h1>Estudio 3D</h1>
+<small>¿Qué quieres crear hoy?</small>
+<div class="cards">
+<button class="card" data-go="anim"><i>🏃</i><b>Crear animación</b><small>Sube tu personaje y hazlo caminar, bailar o manejar.</small></button>
+<button class="card" data-go="ropa"><i>👕</i><b>Crear ropa</b><small>Diseña camisetas, sudaderas, pantalones y más. Pinta encima.</small></button>
+<button class="card" data-go="obj"><i>🏠</i><b>Crear objetos</b><small>Arma casas, carros o lo que imagines con piezas.</small></button>
+</div>
+</main>
+<main id="anim" hidden>
+<button class="back" data-go="home">← Inicio</button>
 <h1>Generador de Animaciones 3D</h1>
 <div class="row">
 <label class="file main">Subir personaje<input id="model" type="file" multiple accept=".glb,.gltf,.fbx,.bin,.png,.jpg,.jpeg"></label>
@@ -49,11 +69,78 @@ small{color:var(--mute)}
 <div class="row"><button id="wipe">Borrar proyectos guardados</button></div>
 <small>Tus archivos no se suben a ningún servidor. Solo se descargan de internet las librerías 3D.</small>
 </main>
+<main id="ropa" hidden>
+<button class="back" data-go="home">← Inicio</button>
+<h1>Taller de ropa</h1>
+<div id="rview" class="stage"></div>
+<div class="row">
+<select id="rtype" aria-label="Prenda"><option value="camiseta">Camiseta</option><option value="sudadera">Sudadera</option><option value="pantalon">Pantalón</option><option value="falda">Falda</option><option value="vestido">Vestido</option><option value="gorra">Gorra</option><option value="zapatos">Zapatos</option></select>
+<select id="rpat" aria-label="Estampado"><option>Liso</option><option>Rayas</option><option>Rayas verticales</option><option>Cuadros</option><option>Puntos</option><option>Camuflaje</option><option>Degradado</option><option>Estrellas</option></select>
+<label class="ctl">Tela <input id="rc1" type="color" value="#2f6fed"></label>
+<label class="ctl">Detalle <input id="rc2" type="color" value="#ffffff"></label>
+</div>
+<label class="ctl"><span>Largo</span><input id="rlen" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+<label class="ctl"><span>Holgura</span><input id="rwide" type="range" min="0" max="1" step="0.05" value="0.25"></label>
+<label class="ctl"><span>Mangas</span><input id="rslv" type="range" min="0" max="1" step="0.05" value="0.25"></label>
+<h2>Estampado propio</h2>
+<div class="row">
+<input id="rtext" type="text" maxlength="18" placeholder="Escribe tu texto">
+<label class="file">Poner imagen<input id="rimg" type="file" accept="image/*"></label>
+<button id="rnoimg">Quitar imagen</button>
+</div>
+<label class="ctl"><span>Tamaño</span><input id="rsize" type="range" min="0.4" max="2" step="0.1" value="1"></label>
+<label class="ctl"><span>Altura</span><input id="rpos" type="range" min="0.1" max="0.8" step="0.02" value="0.32"></label>
+<h2>Pintar a mano</h2>
+<div class="row">
+<button id="rpaint">Pincel: apagado</button>
+<input id="rbc" type="color" value="#ff3b6b" aria-label="Color del pincel">
+<input id="rbs" type="range" min="6" max="90" value="28" aria-label="Grosor">
+<button id="rclear">Borrar pintura</button>
+</div>
+<div class="row">
+<button id="rman" class="on">Maniquí: sí</button>
+<button id="rsave">Guardar diseño</button>
+<button id="rpng">Foto PNG</button>
+<button id="rdown" class="main">Descargar GLB</button>
+</div>
+<small id="rmsg" role="status"></small>
+<h2>Mis prendas</h2>
+<div id="rlist" class="row"></div>
+</main>
+<main id="obj" hidden>
+<button class="back" data-go="home">← Inicio</button>
+<h1>Constructor de objetos</h1>
+<div id="oview" class="stage"></div>
+<small id="omsg" role="status">Añade piezas y toca una para moverla con las flechas.</small>
+<h2>Añadir pieza</h2>
+<div id="oshapes" class="row"></div>
+<h2>Editar pieza</h2>
+<div class="row">
+<button data-mode="translate" class="on">Mover</button>
+<button data-mode="rotate">Girar</button>
+<button data-mode="scale">Tamaño</button>
+<input id="ocolor" type="color" value="#e8833a" aria-label="Color de la pieza">
+<button id="odup">Duplicar</button>
+<button id="ofloor">Al suelo</button>
+<button id="odel">Borrar</button>
+<button id="oundo">Deshacer</button>
+</div>
+<h2>Empezar con un modelo</h2>
+<div id="otpl" class="row"></div>
+<div class="row">
+<input id="oname" type="text" maxlength="30" placeholder="Nombre del objeto">
+<button id="osave">Guardar</button>
+<button id="odown" class="main">Descargar GLB</button>
+</div>
+<h2>Mis objetos</h2>
+<div id="olist" class="row"></div>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/libs/fflate.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/FBXLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/TransformControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/exporters/GLTFExporter.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -70,11 +157,11 @@ camera.position.set(0,1.5,4.5);controls.target.set(0,1,0);controls.update();
 const sun=new THREE.DirectionalLight(0xffffff,1);sun.position.set(2,4,3);
 const holder=new THREE.Group();
 scene.add(new THREE.HemisphereLight(0xffffff,0x444455,1),sun,new THREE.GridHelper(8,16,0x555a70,0x30323f),holder);
-new ResizeObserver(()=>{const w=$('view').clientWidth,h=$('view').clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}).observe($('view'));
+new ResizeObserver(()=>{const w=$('view').clientWidth,h=$('view').clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}).observe($('view'));
 
 let model,mixer,action,clip,rest=[],clips={},files=[],extras=[],paused=false,busy=false;
 const clock=new THREE.Clock();
-renderer.setAnimationLoop(()=>{const d=clock.getDelta();if(mixer&&!paused)mixer.update(d*+$('speed').value);renderer.render(scene,camera)});
+renderer.setAnimationLoop(()=>{const d=clock.getDelta();if(mixer&&!paused)mixer.update(d*+$('speed').value);if(!$('anim').hidden)renderer.render(scene,camera)});
 
 // Lee un archivo local; los recursos externos del GLTF se resuelven con los demás archivos elegidos
 async function load(main,all){
@@ -316,6 +403,256 @@ $('down').onclick=()=>run(async()=>{
   play(current);
 });
 list();
+</script>
+<script>
+(()=>{
+const T=THREE,el=id=>document.getElementById(id),V=(x,y,z)=>new T.Vector3(x,y,z);
+
+// --- Navegación (el botón "atrás" del teléfono también funciona) ---
+const show=()=>{const h=location.hash.slice(1),id=['anim','ropa','obj'].includes(h)?h:'home';
+  document.querySelectorAll('main').forEach(m=>m.hidden=m.id!==id);scrollTo(0,0)};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash=b.dataset.go);
+addEventListener('hashchange',show);show();
+
+// --- Escena común ---
+function stage(id,cam,target){
+  const box=el(id),scene=new T.Scene(),camera=new T.PerspectiveCamera(45,1,.01,200);
+  const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+  renderer.outputEncoding=T.sRGBEncoding;renderer.setPixelRatio(Math.min(devicePixelRatio,2));box.append(renderer.domElement);
+  const controls=new T.OrbitControls(camera,renderer.domElement);
+  camera.position.set(...cam);controls.target.set(...target);controls.update();
+  const sun=new T.DirectionalLight(0xffffff,.7);sun.position.set(2,4,3);
+  scene.add(new T.HemisphereLight(0xffffff,0x555566,.85),sun);
+  new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}).observe(box);
+  renderer.setAnimationLoop(()=>{if(box.offsetParent)renderer.render(scene,camera)});
+  return{scene,camera,renderer,controls,dom:renderer.domElement};
+}
+const ray=new T.Raycaster();
+function pick(st,e,list){
+  const r=st.dom.getBoundingClientRect();
+  ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),st.camera);
+  return ray.intersectObjects(list,true)[0];
+}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+const fileName=(s,d)=>(s||'').trim().replace(/[^\wáéíóúñ]+/gi,'-')||d;
+function exportGLB(obj,name,msg){
+  new T.GLTFExporter().parse(obj,glb=>{download(new Blob([glb],{type:'model/gltf-binary'}),name+'.glb');msg.textContent='Descarga lista.'},
+    e=>msg.textContent='No se pudo exportar: '+(e.message||e),{binary:true});
+}
+
+// --- Guardado de creaciones (base aparte: no toca los proyectos de animación) ---
+const db=new Promise((ok,no)=>{const r=indexedDB.open('anim3d-creaciones',1);r.onupgradeneeded=()=>r.result.createObjectStore('c',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+db.catch(()=>{});
+async function tx(mode,fn){const t=(await db).transaction('c',mode),r=fn(t.objectStore('c'));return new Promise((ok,no)=>{t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
+async function gallery(kind,box,openItem){
+  try{
+    const all=(await tx('readonly',s=>s.getAll())).filter(x=>x.kind===kind);
+    box.textContent=all.length?'':'Todavía no hay nada guardado.';
+    all.forEach(item=>{
+      const open=document.createElement('button'),del=document.createElement('button');
+      open.textContent=item.name;open.onclick=()=>openItem(item);
+      del.textContent='✕';del.setAttribute('aria-label','Borrar '+item.name);
+      del.onclick=async()=>{if(!confirm('¿Borrar "'+item.name+'"?'))return;await tx('readwrite',s=>s.delete(item.id));gallery(kind,box,openItem)};
+      box.append(open,del);
+    });
+  }catch(e){box.textContent='Este navegador no permite guardar.'}
+}
+async function store(kind,name,data,msg,box,openItem){
+  try{await tx('readwrite',s=>s.put({id:kind+':'+name,kind,name,data}));msg.textContent='Guardado: '+name;gallery(kind,box,openItem)}
+  catch(e){msg.textContent='No se pudo guardar (puede faltar espacio).'}
+}
+
+/* ================= ROPA ================= */
+const R=stage('rview',[0,1.25,3],[0,1,0]);
+const mannequin=new T.Group(),garment=new T.Group();R.scene.add(mannequin,garment,new T.GridHelper(4,8,0x555a70,0x30323f));
+const skin=new T.MeshStandardMaterial({color:0x8d909c,roughness:.8});
+function limb(a,b,r){const d=b.clone().sub(a),m=new T.Mesh(new T.CapsuleGeometry(r,d.length(),6,14),skin);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());mannequin.add(m);return m}
+for(const s of [-1,1]){limb(V(s*.095,.9,0),V(s*.12,.12,0),.07);limb(V(s*.19,1.38,0),V(s*.34,.86,0),.045);limb(V(s*.12,.04,0),V(s*.12,.04,.1),.04)}
+limb(V(0,1.02,0),V(0,1.33,0),.13).scale.set(1.05,1,.72);
+limb(V(0,1.45,0),V(0,1.54,0),.05);
+const head=new T.Mesh(new T.SphereGeometry(.115,32,24),skin);head.position.y=1.67;mannequin.add(head);
+
+// Capas de textura: "front" lleva el estampado, "side" mangas y piernas
+const layer=()=>{const base=document.createElement('canvas'),paint=document.createElement('canvas');base.width=base.height=paint.width=paint.height=1024;
+  const tex=new T.CanvasTexture(base);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
+  return{base,paint,mat:new T.MeshStandardMaterial({map:tex,roughness:.9,side:T.DoubleSide})}};
+const layers={front:layer(),side:layer()};
+const trim=new T.MeshStandardMaterial({roughness:.9,side:T.DoubleSide});
+let image=null,imageURL='',painting=false,aspect=.55;
+
+function pattern(g,type,c1,c2,n){
+  const W=1024;g.fillStyle=c1;g.fillRect(0,0,W,W);g.fillStyle=c2;
+  const s=W/n;
+  if(type==='Rayas')for(let y=0;y<W;y+=s)g.fillRect(0,y,W,s*.4);
+  if(type==='Rayas verticales')for(let x=0;x<W;x+=s)g.fillRect(x,0,s*.4,W);
+  if(type==='Cuadros'){g.globalAlpha=.45;for(let v=0;v<W;v+=s){g.fillRect(v,0,s/2,W);g.fillRect(0,v,W,s/2)}g.globalAlpha=1}
+  if(type==='Puntos')for(let y=0;y<n;y++)for(let x=0;x<n;x++){g.beginPath();g.arc((x+(y%2)/2)*s+s/4,y*s+s/2,s*.18,0,7);g.fill()}
+  if(type==='Camuflaje'){let k=7;const rnd=()=>(k=(k*16807)%2147483647)/2147483647;
+    for(let i=0;i<n*14;i++){g.fillStyle=[c2,'#2e3b23','#6b6a3f'][i%3];const x=rnd()*W,y=rnd()*W;for(let j=0;j<4;j++){g.beginPath();g.ellipse(x+rnd()*60,y+rnd()*60,20+rnd()*50,14+rnd()*30,rnd()*3,0,7);g.fill()}}}
+  if(type==='Degradado'){const gr=g.createLinearGradient(0,0,0,W);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(0,0,W,W)}
+  if(type==='Estrellas'){g.font=s*.6+'px sans-serif';g.textAlign='center';g.textBaseline='middle';for(let y=0;y<n;y++)for(let x=0;x<n;x++)g.fillText('★',(x+(y%2)/2)*s+s/4,y*s+s/2)}
+}
+function texture(){
+  for(const key in layers){
+    const L=layers[key],g=L.base.getContext('2d');
+    pattern(g,el('rpat').value,el('rc1').value,el('rc2').value,key==='front'?10:5);
+    if(key==='front'){
+      const size=+el('rsize').value,y=+el('rpos').value*1024,text=el('rtext').value.trim();
+      // La textura rodea el cuerpo: se estrecha para que no salga deformada
+      g.save();g.translate(512,y);g.scale(aspect,1);
+      if(image){const k=380*size/Math.max(image.width,image.height);g.drawImage(image,-image.width*k/2,-image.height*k/2,image.width*k,image.height*k)}
+      if(text){g.font='bold '+130*size+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=16*size;g.lineJoin='round';
+        g.strokeStyle=el('rc1').value;g.fillStyle=el('rc2').value;const ty=image?260*size:0;g.strokeText(text,0,ty,720);g.fillText(text,0,ty,720)}
+      g.restore();
+    }
+    g.drawImage(L.paint,0,0);L.mat.map.needsUpdate=true;
+  }
+  trim.color.set(el('rc2').value).convertSRGBToLinear();
+}
+// Superficie formada por anillos ovalados: [centro, radioX, radioZ], de arriba hacia abajo
+function loft(rings,mat,axis){
+  const N=48,pos=[],uv=[],idx=[],q=new T.Quaternion();if(axis)q.setFromUnitVectors(V(0,1,0),axis.clone().normalize());
+  const low=rings[rings.length-1][0].y,high=rings[0][0].y-low||1;
+  if(!axis&&mat===layers.front.mat)aspect=Math.min(1,high/(2*Math.PI*rings.reduce((a,r)=>a+(r[1]+r[2])/2,0)/rings.length));
+  rings.forEach(([c,rx,rz],i)=>{for(let j=0;j<=N;j++){const a=-Math.PI+j/N*Math.PI*2,p=V(Math.sin(a)*rx,0,Math.cos(a)*rz).applyQuaternion(q).add(c);pos.push(p.x,p.y,p.z);uv.push(j/N,axis?1-i/(rings.length-1):(c.y-low)/high)}});
+  for(let i=0;i<rings.length-1;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j,b=a+N+1;idx.push(a,b,a+1,b,b+1,a+1)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const m=new T.Mesh(g,mat);garment.add(m);return m;
+}
+function ring(y,r,mat,sx=1,sz=1,x=0){const m=new T.Mesh(new T.TorusGeometry(r,.009,8,48),mat);m.rotation.x=Math.PI/2;m.position.set(x,y,0);m.scale.set(sx,sz,1);garment.add(m)}
+function build(){
+  garment.children.forEach(m=>m.geometry.dispose());garment.clear();aspect=.55;
+  const type=el('rtype').value,len=+el('rlen').value,w=+el('rwide').value,slv=+el('rslv').value,e=w*.05,f=layers.front.mat,s=layers.side.mat;
+  const top=hem=>[[V(0,1.5,0),.065,.065],[V(0,1.46,0),.15+e/2,.09+e/2],[V(0,1.4,0),.215+e/2,.11+e/2],[V(0,1.28,0),.165+e,.125+e],[V(0,1.1,0),.15+e,.11+e],[V(0,hem,0),.175+e,.12+e]];
+  const sleeves=(amount,extra)=>{for(const k of [-1,1]){const a=V(k*.175,1.41,0),b=V(k*.345,.85,0),d=b.clone().sub(a),n=.18+amount*.8;
+    const end=a.clone().addScaledVector(d,n);loft([[a,.075+extra,.075+extra],[a.clone().addScaledVector(d,n/2),.062+extra,.062+extra],[end,.056+extra,.056+extra]],s,d.clone().negate());}};
+  if(type==='camiseta'){const hem=1.04-len*.22;loft(top(hem),f);sleeves(slv,e/2);ring(1.5,.065,trim)}
+  if(type==='sudadera'){const hem=1.0-len*.18;loft(top(hem).map(([c,x,z],i)=>[c,i?x+.015:x+.01,i?z+.015:z+.01]),f);sleeves(.7+slv*.3,.018+e/2);
+    ring(hem,.19+e,trim,1,(.135+e)/(.19+e));
+    const hood=new T.Mesh(new T.SphereGeometry(.14,32,16,0,Math.PI*2,0,Math.PI*.62),s);hood.position.set(0,1.53,-.11);hood.rotation.x=-2;garment.add(hood)}
+  if(type==='pantalon'){const hem=.62-len*.52;
+    loft([[V(0,1.06,0),.155+e,.11+e],[V(0,.97,0),.175+e,.12+e],[V(0,.87,0),.18+e,.11+e]],f);ring(1.06,.155+e,trim,1,(.11+e)/(.155+e));
+    for(const k of [-1,1]){const x=t=>k*(.095+(.9-t)*.032);loft([.9,.7,.5,hem].sort((a,b)=>b-a).map(y=>[V(x(y),y,0),.085+e-(.9-y)*.02,.09+e-(.9-y)*.025]),s)}}
+  if(type==='falda'||type==='vestido'){const hem=.75-len*.55,fl=.2+w*.25;
+    if(type==='vestido'){loft(top(1.04),f);sleeves(slv*.9,e/2);ring(1.5,.065,trim)}
+    loft([[V(0,1.07,0),.158+e,.118+e],[V(0,.92,0),.19+e,.14+e],[V(0,(.92+hem)/2,0),(.19+fl)/2+e,(.14+fl*.85)/2+e],[V(0,hem,0),fl+e,fl*.85+e]],type==='falda'?f:s);
+    ring(1.07,.16+e,trim,1,(.12+e)/(.16+e))}
+  if(type==='gorra'){const cap=new T.Mesh(new T.SphereGeometry(.128+e/3,40,20,0,Math.PI*2,0,Math.PI/2),f);cap.position.y=1.71;cap.scale.y=.85+len*.4;garment.add(cap);
+    const visor=new T.Mesh(new T.CylinderGeometry(.1,.1,.012,32,1,false,-Math.PI/2,Math.PI),trim);visor.position.set(0,1.714,.09);visor.scale.z=.8+w;garment.add(visor);
+    const knob=new T.Mesh(new T.SphereGeometry(.018,12,8),trim);knob.position.y=1.71+(.128+e/3)*(.85+len*.4);garment.add(knob)}
+  if(type==='zapatos')for(const k of [-1,1]){
+    const shoe=new T.Mesh(new T.CapsuleGeometry(.058+e/3,.11,8,24),f);shoe.rotation.x=Math.PI/2;shoe.position.set(k*.12,.058,.045);garment.add(shoe);
+    const sole=new T.Mesh(new T.BoxGeometry(.13+e,.025,.24),trim);sole.position.set(k*.12,.012,.045);garment.add(sole);
+    loft([[V(k*.12,.14+len*.22,0),.082+e/3,.082+e/3],[V(k*.12,.06,0),.076+e/3,.078+e/3]],s)}
+  texture();
+}
+const focus={gorra:[1.7,1.1],zapatos:[.15,1.1],pantalon:[.65,2.3],falda:[.75,2.4]};
+function frame(){const [y,d]=focus[el('rtype').value]||[1.15,2.1];R.controls.target.set(0,y,0);R.camera.position.set(d*.35,y+d*.15,d);R.controls.update()}
+const fields=['rtype','rpat','rc1','rc2','rlen','rwide','rslv','rtext','rsize','rpos'];
+for(const id of ['rlen','rwide','rslv'])el(id).oninput=build;
+for(const id of ['rpat','rc1','rc2','rtext','rsize','rpos'])el(id).oninput=texture;
+const clearPaint=()=>{for(const k in layers)layers[k].paint.getContext('2d').clearRect(0,0,1024,1024)};
+el('rtype').onchange=()=>{clearPaint();build();frame()};
+const loadImg=url=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+el('rimg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();
+  rd.onload=async()=>{try{const i=await loadImg(rd.result);
+    // Se reduce la imagen para que el guardado no ocupe demasiado
+    const k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+    imageURL=c.toDataURL();image=c;texture()}catch(x){el('rmsg').textContent='No se pudo leer la imagen.'}};
+  rd.readAsDataURL(f)};
+el('rnoimg').onclick=()=>{image=null;imageURL='';texture()};
+el('rclear').onclick=()=>{clearPaint();texture()};
+el('rpaint').onclick=()=>{painting=!painting;el('rpaint').classList.toggle('on',painting);el('rpaint').textContent='Pincel: '+(painting?'encendido':'apagado');R.controls.enabled=!painting;
+  el('rmsg').textContent=painting?'Pinta con el dedo sobre la prenda. Apaga el pincel para girarla.':''};
+let last=null;
+function dab(e){
+  const hit=pick(R,e,garment.children);if(!hit||!hit.uv){last=null;return}
+  const key=Object.keys(layers).find(k=>layers[k].mat===hit.object.material);if(!key){last=null;return}
+  const g=layers[key].paint.getContext('2d'),x=hit.uv.x*1024,y=(1-hit.uv.y)*1024;
+  g.strokeStyle=el('rbc').value;g.lineWidth=+el('rbs').value;g.lineCap='round';g.beginPath();
+  const join=last&&last.o===hit.object&&Math.hypot(x-last.x,y-last.y)<150;
+  g.moveTo(join?last.x:x,join?last.y:y);g.lineTo(x+.1,y);g.stroke();last={o:hit.object,x,y};texture();
+}
+let down=false;
+R.dom.addEventListener('pointerdown',e=>{if(painting){down=true;last=null;R.dom.setPointerCapture(e.pointerId);dab(e)}});
+R.dom.addEventListener('pointermove',e=>{if(down)dab(e)});
+for(const n of ['pointerup','pointercancel'])R.dom.addEventListener(n,()=>down=false);
+el('rman').onclick=()=>{mannequin.visible=!mannequin.visible;el('rman').classList.toggle('on',mannequin.visible);el('rman').textContent='Maniquí: '+(mannequin.visible?'sí':'no')};
+const garmentName=()=>el('rtype').selectedOptions[0].text+(el('rtext').value.trim()?' '+el('rtext').value.trim():'');
+async function openGarment(item){
+  const d=item.data;fields.forEach(id=>el(id).value=d[id]);imageURL=d.image;image=imageURL?await loadImg(imageURL):null;clearPaint();
+  for(const k in layers)if(d.paint[k])layers[k].paint.getContext('2d').drawImage(await loadImg(d.paint[k]),0,0);
+  build();frame();el('rmsg').textContent='Abierto: '+item.name;
+}
+el('rsave').onclick=()=>{
+  const name=prompt('Nombre del diseño',garmentName());if(!name)return;
+  const data={image:imageURL,paint:{}};fields.forEach(id=>data[id]=el(id).value);
+  for(const k in layers)data.paint[k]=layers[k].paint.toDataURL();
+  store('ropa',name.trim(),data,el('rmsg'),el('rlist'),openGarment);
+};
+el('rpng').onclick=()=>{R.renderer.render(R.scene,R.camera);R.dom.toBlob(b=>download(b,fileName(garmentName(),'prenda')+'.png'))};
+el('rdown').onclick=()=>exportGLB(garment,fileName(garmentName(),'prenda'),el('rmsg'));
+build();frame();gallery('ropa',el('rlist'),openGarment);
+
+/* ================= OBJETOS ================= */
+const O=stage('oview',[4,3.5,5],[0,.6,0]);
+const world=new T.Group();O.scene.add(world,new T.GridHelper(10,40,0x555a70,0x30323f));
+const gizmo=new T.TransformControls(O.camera,O.dom);gizmo.setSize(1.1);gizmo.setTranslationSnap(.05);gizmo.setRotationSnap(Math.PI/12);gizmo.setScaleSnap(.05);O.scene.add(gizmo);
+const SHAPES={
+  caja:['Caja',()=>new T.BoxGeometry(1,1,1)],
+  cilindro:['Cilindro',()=>new T.CylinderGeometry(.5,.5,1,32)],
+  esfera:['Esfera',()=>new T.SphereGeometry(.5,32,20)],
+  cono:['Cono',()=>new T.ConeGeometry(.5,1,32)],
+  techo:['Techo',()=>new T.ConeGeometry(Math.SQRT1_2,1,4).rotateY(Math.PI/4).toNonIndexed()],
+  cuna:['Rampa',()=>{const s=new T.Shape();s.moveTo(-.5,-.5);s.lineTo(.5,-.5);s.lineTo(-.5,.5);return new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false}).translate(0,0,-.5)}],
+  rueda:['Rueda',()=>new T.CylinderGeometry(.5,.5,1,32).rotateX(Math.PI/2)],
+  aro:['Aro',()=>new T.TorusGeometry(.38,.12,16,40)]
+};
+let selected=null,history=[];
+function mesh(d){
+  const g=SHAPES[d.t][1]();if(d.t==='techo')g.computeVertexNormals();
+  const m=new T.Mesh(g,new T.MeshStandardMaterial({roughness:.7}));m.material.color.set(d.c).convertSRGBToLinear();
+  m.position.set(...d.p);m.rotation.set(...d.r.map(v=>v*Math.PI/180));m.scale.set(...d.s);m.name=SHAPES[d.t][0];m.userData={t:d.t,c:d.c};world.add(m);return m;
+}
+const snapshot=()=>world.children.map(m=>({t:m.userData.t,c:m.userData.c,p:m.position.toArray(),r:[m.rotation.x,m.rotation.y,m.rotation.z].map(v=>v*180/Math.PI),s:m.scale.toArray()}));
+const remember=()=>{history.push(snapshot());if(history.length>60)history.shift()};
+function select(m){selected=m;world.children.forEach(x=>x.material.emissive.set(x===m?0x333333:0));if(m){gizmo.attach(m);el('ocolor').value=m.userData.c}else gizmo.detach()}
+function restoreParts(parts){select(null);world.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});world.clear();parts.forEach(mesh)}
+function need(){if(!selected)el('omsg').textContent='Primero toca una pieza para seleccionarla.';return selected}
+function toFloor(m){m.updateMatrixWorld(true);m.position.y-=new T.Box3().setFromObject(m,true).min.y}
+for(const t in SHAPES){const b=document.createElement('button');b.textContent='+ '+SHAPES[t][0];
+  b.onclick=()=>{remember();const s=t==='rueda'?[.6,.6,.25]:[1,1,1],m=mesh({t,c:el('ocolor').value,p:[0,0,0],r:[0,0,0],s});toFloor(m);select(m);el('omsg').textContent=SHAPES[t][0]+' añadida.'};el('oshapes').append(b)}
+gizmo.addEventListener('dragging-changed',e=>{O.controls.enabled=!e.value;if(e.value)remember()});
+let start=null;
+O.dom.addEventListener('pointerdown',e=>start=gizmo.axis?null:[e.clientX,e.clientY]);
+O.dom.addEventListener('pointerup',e=>{if(!start||gizmo.dragging||Math.hypot(e.clientX-start[0],e.clientY-start[1])>8)return;const h=pick(O,e,world.children);select(h?h.object:null)});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{gizmo.setMode(b.dataset.mode);document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b))});
+let coloring=false;
+el('ocolor').oninput=()=>{if(!selected)return;if(!coloring){remember();coloring=true}selected.userData.c=el('ocolor').value;selected.material.color.set(el('ocolor').value).convertSRGBToLinear()};
+el('ocolor').onchange=()=>coloring=false;
+el('odup').onclick=()=>{if(!need())return;remember();const d=snapshot()[world.children.indexOf(selected)];d.p[0]+=.5;d.p[2]+=.5;select(mesh(d))};
+el('ofloor').onclick=()=>{if(!need())return;remember();toFloor(selected)};
+el('odel').onclick=()=>{if(!need())return;remember();const m=selected;select(null);world.remove(m);m.geometry.dispose();m.material.dispose()};
+el('oundo').onclick=()=>{if(history.length)restoreParts(history.pop())};
+// Plantillas: [pieza, color, posición, tamaño, giro]
+const part=(t,c,p,s,r=[0,0,0])=>({t,c,p,s,r});
+const wheels=(x,y,z,d)=>[[-x,-z],[x,-z],[-x,z],[x,z]].flatMap(([a,b])=>[part('rueda','#1d1d22',[a,y,b],[d,d,.22]),part('rueda','#c9ccd6',[a,y,b],[d*.45,d*.45,.24])]);
+const TEMPLATES={
+  Casa:[part('caja','#e9d3a8',[0,.6,0],[2,1.2,1.6]),part('techo','#b4432f',[0,1.65,0],[2.3,.9,1.9]),part('caja','#7a4a2a',[0,.4,.81],[.4,.8,.05]),part('caja','#7ec8ff',[-.62,.7,.81],[.4,.4,.05]),part('caja','#7ec8ff',[.62,.7,.81],[.4,.4,.05]),part('caja','#8d5a46',[.55,1.75,-.3],[.22,.6,.22])],
+  Carro:[part('caja','#d5322f',[0,.55,0],[2.4,.45,1.1]),part('caja','#d5322f',[-.15,.98,0],[1.25,.42,1]),part('caja','#7ec8ff',[-.15,1,0],[1.05,.3,1.03]),part('caja','#fff2a8',[1.21,.6,.32],[.05,.14,.22]),part('caja','#fff2a8',[1.21,.6,-.32],[.05,.14,.22]),...wheels(.78,.32,.58,.64)],
+  Árbol:[part('cilindro','#7a4a2a',[0,.55,0],[.35,1.1,.35]),part('cono','#2f8f4e',[0,1.45,0],[1.6,1,1.6]),part('cono','#38a35a',[0,1.95,0],[1.25,.9,1.25]),part('cono','#45b866',[0,2.4,0],[.9,.8,.9])],
+  Mesa:[part('caja','#a8713d',[0,.95,0],[1.8,.12,1.1]),...[[-.8,-.45],[.8,-.45],[-.8,.45],[.8,.45]].map(([x,z])=>part('caja','#7a4a2a',[x,.445,z],[.12,.89,.12]))],
+  Robot:[part('caja','#8f9bb3',[0,1,0],[.8,.9,.5]),part('caja','#b8c2d8',[0,1.75,0],[.6,.5,.5]),part('esfera','#35e0ff',[-.14,1.8,.26],[.13,.13,.08]),part('esfera','#35e0ff',[.14,1.8,.26],[.13,.13,.08]),part('cilindro','#555e73',[-.55,1,0],[.2,.85,.2]),part('cilindro','#555e73',[.55,1,0],[.2,.85,.2]),part('caja','#555e73',[-.22,.28,0],[.25,.56,.3]),part('caja','#555e73',[.22,.28,0],[.25,.56,.3])]
+};
+for(const n in TEMPLATES){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{remember();restoreParts(TEMPLATES[n]);el('oname').value=n;el('omsg').textContent=n+' lista. Toca cualquier pieza para cambiarla. "Deshacer" recupera lo anterior.'};el('otpl').append(b)}
+function openObject(item){remember();restoreParts(item.data);el('oname').value=item.name;el('omsg').textContent='Abierto: '+item.name}
+el('osave').onclick=()=>{if(!world.children.length)return el('omsg').textContent='Añade al menos una pieza.';
+  const name=el('oname').value.trim()||'Mi objeto';store('obj',name,snapshot(),el('omsg'),el('olist'),openObject)};
+el('odown').onclick=()=>{if(!world.children.length)return el('omsg').textContent='Añade al menos una pieza.';
+  const copy=world.clone();copy.children.forEach(m=>{m.material=m.material.clone();m.material.emissive.set(0);m.userData={}});
+  exportGLB(copy,fileName(el('oname').value,'objeto'),el('omsg'))};
+gallery('obj',el('olist'),openObject);
+})();
 </script>
 </body>
 </html>

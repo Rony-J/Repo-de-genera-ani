@@ -284,8 +284,42 @@ const ANIMS={
 'Sentado manejando':[3,p=>({...CAR,al:[45+wave(p,7),14,100+wave(p,9),-8],ar:[45-wave(p,7),14,100-wave(p,9),-8],head:8+wave(p,3)})],
 'Bajar del carro':[3,keys([[0,CAR],[.3,P({y:-.5,yaw:-25,lean:15,lr:[90,10,20,6],ll:[40,40,-10,25]})],[.65,P({x:-.3,y:-.15,yaw:-20,lean:30,ll:[25,20,-20,8],lr:[60,25,-10,10]})],[1,P({x:-.55})]])]
 };
+// --- Arma: modelo sencillo y poses. Manos en "largos de brazo" desde el centro de los hombros ---
+let gun=null;
+const LOW={R:[-.22,-.62,.28],L:[.14,-.36,.5]},AIM={R:[-.14,-.1,.34],L:[-.08,-.08,.86]},DOWN={R:[-.46,-.96,.06],L:[.46,-.96,.06]};
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),ease=(p,a,b)=>{const k=Math.min(1,pos((p-a)/(b-a)));return k*k*(3-2*k)};
+const hands=(a,b,k,dy=0)=>({R:mix(a.R,b.R,k).map((v,i)=>i===1?v+dy:v),L:mix(a.L,b.L,k).map((v,i)=>i===1?v+dy:v),floor:0,held:1});
+const GUNS={
+'Agarrar arma':[3.5,p=>{
+  const bend=ease(p,.05,.35)-ease(p,.48,.75),up=ease(p,.48,.8),w=hands(DOWN,LOW,up);
+  w.floor=bend;w.held=ease(p,.38,.5);
+  return P({y:-.55*bend,lean:52*bend,head:-22*bend,ll:[88*bend,3+9*bend,-48*bend,6],lr:[88*bend,3+9*bend,-48*bend,6],w});
+}],
+'Arma tranquilo':[4,p=>P({lean:2+wave(p,1),head:wave(p,3),yaw:wave(p,3),ground:1,w:hands(LOW,LOW,0,wave(p,.015))})],
+'Caminar con arma':[1.1,p=>({...gait(p,26,55,0,0,6,.015),w:hands(LOW,LOW,0,.025*S(p*TAU*2))})],
+'Apuntar':[3,p=>{
+  const k=ease(p,0,.25)-ease(p,.82,1);
+  return P({lean:2+6*k,head:6*k,ll:[13*k,3+5*k,8*k,4],lr:[-13*k,3+5*k,-20*k,4],ground:1,w:hands(LOW,AIM,k,wave(p,.008))});
+}]
+};
+function makeGun(){
+  const g=new THREE.Group();g.name='Arma';
+  const metal=new THREE.MeshStandardMaterial({color:0x2b2e35,metalness:.5,roughness:.45}),wood=new THREE.MeshStandardMaterial({color:0x6b4a2b,roughness:.7});
+  // [ancho, alto, largo, y, z, material, inclinación]; el origen es la empuñadura
+  [[.07,.12,.44,.09,.1,metal],[.075,.09,.28,.085,.45,wood],[.035,.035,.3,.1,.72,metal],[.06,.13,.3,.05,-.26,wood],
+   [.05,.14,.065,-.02,0,wood,.3],[.05,.19,.085,-.05,.2,metal,-.25],[.02,.05,.02,.17,.82,metal],[.035,.04,.08,.17,0,metal]].forEach(([x,y,z,py,pz,m,r])=>{
+    const b=new THREE.Mesh(new THREE.BoxGeometry(x,y,z),m);b.position.set(0,py,pz);b.rotation.x=r||0;g.add(b)});
+  return g;
+}
+// Brazo de dos huesos: dirección del brazo para que la muñeca llegue al punto pedido
+function reach(from,to,a,b,sx){
+  const d=to.clone().sub(from),len=Math.max(Math.abs(a-b)+1e-4,Math.min(d.length(),(a+b)*.999));d.normalize();
+  const x=(a*a-b*b+len*len)/(2*len),h=Math.sqrt(pos(a*a-x*x));
+  const pole=new THREE.Vector3(sx*.7,-1,-.25);pole.addScaledVector(d,-pole.dot(d)).normalize();
+  return d.multiplyScalar(x).addScaledVector(pole,h).normalize();
+}
 function generate(name){
-  const [duration,fn]=ANIMS[name];restore();
+  const [duration,fn]=ANIMS[name]||GUNS[name];restore();
   const t=mapBones(model,true),order=[],rest0={},dir={};
   model.traverse(o=>{const r=Object.keys(t).find(r=>t[r]===o);if(r)order.push(r)});
   const next={arm:'fore',fore:'hand',up:'leg',leg:'foot'};
@@ -295,6 +329,12 @@ function generate(name){
     if(c)dir[r]=wp(c).sub(wp(t[r])).normalize();
   }
   const hip0=wp(t.hips),L=hip0.y-Math.min(wp(t.footL||t.upL).y,wp(t.footR||t.upR).y);
+  const armed=!!GUNS[name],len={},floorAt=new THREE.Vector3(),gp=[],gq=[];let A=0,hand=null;
+  if(armed){
+    for(const s of ['L','R'])len[s]=[wp(t['arm'+s]).distanceTo(wp(t['fore'+s])),wp(t['fore'+s]).distanceTo(wp(t['hand'+s]))];
+    A=len.R[0]+len.R[1];hand=t.handR;gun=gun||makeGun();hand.add(gun);
+    floorAt.set((wp(t.armL).x+wp(t.armR).x)/2-.2*A,wp(t.hips).y-L+.05*A,wp(t.hips).z+.75*A);
+  }
   const euler=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x*D,y*D,z*D,'YXZ'));
   const n=Math.ceil(duration*30)+1,times=[],hips=[],rot={};order.forEach(r=>rot[r]=[]);
   for(let i=0;i<n;i++){
@@ -309,6 +349,13 @@ function generate(name){
         const limb=q[(base==='arm'||base==='fore'?'a':'l')+side.toLowerCase()],j=base==='arm'||base==='up'?0:2;
         const a=limb[j]*D,o=limb[j+1]*D;
         const to=new THREE.Vector3(sx*S(o),-C(a)*C(o),S(a)*C(o)).applyQuaternion(euler(0,q.yaw,0));
+        if(q.w&&(base==='arm'||base==='fore')){
+          const mid=wp(t.armL).add(wp(t.armR)).multiplyScalar(.5);
+          const goal=new THREE.Vector3(...q.w[side]).multiplyScalar(A).applyQuaternion(euler(0,q.yaw,0)).add(mid);
+          if(side==='R')goal.lerp(floorAt,q.w.floor);
+          if(base==='arm')to.copy(reach(wp(b),goal,len[side][0],len[side][1],sx));
+          else to.copy(goal.sub(wp(b)).normalize());
+        }
         const parent=base==='fore'?swing['arm'+side]:base==='leg'?swing['up'+side]:euler(0,q.yaw,0);
         swing[r]=new THREE.Quaternion().setFromUnitVectors(dir[r].clone().applyQuaternion(parent),to).multiply(parent);
         want=swing[r].clone().multiply(rest0[r]);
@@ -322,17 +369,38 @@ function generate(name){
       b.quaternion.copy(wq(b.parent).invert().multiply(want));b.updateMatrixWorld(true);
       rot[r].push(...b.quaternion.toArray());
     }
+    if(armed){
+      // El cañón va de la mano derecha a la izquierda; antes de agarrarla está en el suelo
+      const R=wp(hand),dirGun=wp(t.handL).sub(R).normalize();
+      const at=R.clone().add(R.clone().sub(wp(t.foreR)).normalize().multiplyScalar(.09*A));
+      const m=new THREE.Matrix4().lookAt(dirGun,new THREE.Vector3(),new THREE.Vector3(0,1,0));
+      const inHand=new THREE.Quaternion().setFromRotationMatrix(m);
+      const lying=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,90*D,90*D,'YXZ'));
+      const k=q.w.held,world=floorAt.clone().lerp(at,k),turn=lying.slerp(inHand,k);
+      gun.position.copy(hand.worldToLocal(world));
+      gun.quaternion.copy(wq(hand).invert().multiply(turn));
+      gun.scale.setScalar(A/hand.getWorldScale(new THREE.Vector3()).x);
+      gp.push(...gun.position.toArray());gq.push(...gun.quaternion.toArray());
+    }
   }
   restore();
   const tracks=order.map(r=>new THREE.QuaternionKeyframeTrack(t[r].uuid+'.quaternion',times,rot[r]));
   tracks.push(new THREE.VectorKeyframeTrack(t.hips.uuid+'.position',times,hips));
+  if(armed)tracks.push(new THREE.VectorKeyframeTrack(gun.uuid+'.position',times,gp),new THREE.QuaternionKeyframeTrack(gun.uuid+'.quaternion',times,gq),
+    new THREE.VectorKeyframeTrack(gun.uuid+'.scale',[0],gun.scale.toArray()));
   return new THREE.AnimationClip(name,duration,tracks);
 }
 const humanoid=root=>{const m=mapBones(root,true);return['hips','upL','upR','armL','armR'].every(r=>m[r])};
 
 // --- Interfaz ---
+// El arma solo existe en el personaje durante sus animaciones (así no se exporta en las demás)
+function showGun(){
+  if(!gun)return;
+  const uses=clip&&clip.tracks.some(t=>t.name.startsWith(gun.uuid));
+  if(!uses)gun.removeFromParent();else{const h=mapBones(model,true).handR;h&&h.add(gun)}
+}
 function play(name){
-  restore();clip=clips[name];action=mixer.clipAction(clip);
+  restore();clip=clips[name];action=mixer.clipAction(clip);showGun();
   action.setLoop($('loop').classList.contains('on')?THREE.LoopRepeat:THREE.LoopOnce);action.clampWhenFinished=true;
   action.reset().play();paused=false;$('play').textContent='Pausar';$('play').disabled=$('down').disabled=false;
   [...$('anims').children].forEach(b=>b.classList.toggle('on',b.dataset.n===name));
@@ -360,7 +428,7 @@ async function open(list,extraList=[]){
   try{data=await load(main,list)}catch(e){return say('No se pudo cargar. El archivo puede estar dañado, usar compresión Draco/KTX2 o faltarle el .bin o las texturas.',1)}
   restore();holder.clear();holder.scale.setScalar(1);holder.position.set(0,0,0);
   model=data.scene;plain(model);holder.add(model);holder.updateMatrixWorld(true);
-  clips={};action=clip=null;files=list;extras=[];rest=[];
+  clips={};action=clip=null;gun=null;files=list;extras=[];rest=[];
   model.traverse(o=>{rest.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]);if(o.isMesh)o.frustumCulled=false});
   mixer=new THREE.AnimationMixer(model);
   $('anims').innerHTML='<small>No hay animaciones disponibles.</small>';$('play').disabled=$('down').disabled=true;
@@ -374,6 +442,8 @@ async function open(list,extraList=[]){
   if(!humanoid(model))say('Tiene esqueleto, pero no reconozco sus huesos como humanoide. Solo están las animaciones del propio archivo.',1);
   else{
     for(const name in ANIMS)addClip(name,generate(name));
+    const m=mapBones(model,true);
+    if(['armL','armR','foreL','foreR','handL','handR'].every(r=>m[r])){for(const name in GUNS)addClip(name,generate(name));if(gun)gun.removeFromParent()}
     say('Personaje con esqueleto. Elige una animación.');
   }
   for(const f of extraList)if(await addExtra(f))extras.push(f);

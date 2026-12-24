@@ -47,7 +47,7 @@ small{color:var(--mute)}
 <h2>Proyectos guardados en este navegador</h2>
 <div id="projects" class="row"></div>
 <div class="row"><button id="wipe">Borrar proyectos guardados</button></div>
-<small>Tus archivos no se suben a ningún servidor. Solo se descargan de internet las librerías y la biblioteca de animaciones (RobotExpressive, CC0).</small>
+<small>Tus archivos no se suben a ningún servidor. Solo se descargan de internet las librerías 3D.</small>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/libs/fflate.min.js"></script>
@@ -57,8 +57,6 @@ small{color:var(--mute)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/exporters/GLTFExporter.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const LIB='https://cdn.jsdelivr.net/gh/mrdoob/three.js@r147/examples/models/gltf/RobotExpressive/RobotExpressive.glb';
-const BASE={Idle:'Quieto',Walking:'Caminar',Running:'Correr',Jump:'Saltar',Sitting:'Sentarse',Dance:'Bailar',Wave:'Saludar'};
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
 if(!window.THREE||!THREE.GLTFLoader){say('No se pudieron cargar las librerías 3D. Revisa tu conexión y recarga.',1);throw 0}
 
@@ -74,7 +72,7 @@ const holder=new THREE.Group();
 scene.add(new THREE.HemisphereLight(0xffffff,0x444455,1),sun,new THREE.GridHelper(8,16,0x555a70,0x30323f),holder);
 new ResizeObserver(()=>{const w=$('view').clientWidth,h=$('view').clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}).observe($('view'));
 
-let model,mixer,action,clip,rest=[],clips={},files=[],extras=[],library,paused=false,busy=false;
+let model,mixer,action,clip,rest=[],clips={},files=[],extras=[],paused=false,busy=false;
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{const d=clock.getDelta();if(mixer&&!paused)mixer.update(d*+$('speed').value);renderer.render(scene,camera)});
 
@@ -136,6 +134,88 @@ function retarget(src,anim){
   tracks.push(new THREE.VectorKeyframeTrack(t.hips.uuid+'.position',times,pos));
   return new THREE.AnimationClip(anim.name,anim.duration,tracks);
 }
+// --- Animaciones generadas sobre el propio esqueleto del personaje ---
+// al/ar = brazos, ll/lr = piernas: [adelante, afuera, adelante2, afuera2] en grados desde "hacia abajo"
+const STAND={x:0,y:0,z:0,lean:0,yaw:0,roll:0,head:0,al:[0,8,12,6],ar:[0,8,12,6],ll:[0,3,0,2],lr:[0,3,0,2]};
+const P=o=>({...STAND,...o}),S=Math.sin,C=Math.cos,TAU=Math.PI*2,D=Math.PI/180,pos=v=>Math.max(0,v);
+function gait(p,leg,knee,arm,elbow,lean,bounce){
+  const a=p*TAU,limb=f=>{const t=leg*S(f),k=6+knee*pos(C(f))**2;return[t,2,t-k,2]},
+  hand=f=>{const t=-arm*S(f);return[t,7,t+elbow+10*pos(S(-f)),4]};
+  return P({ll:limb(a),lr:limb(a+Math.PI),al:hand(a),ar:hand(a+Math.PI),lean,yaw:5*S(a),roll:2*C(a),y:bounce*pos(S(a*2)),ground:1});
+}
+const SIT=P({y:-.45,ll:[85,6,0,3],lr:[85,6,0,3],al:[25,8,75,0],ar:[25,8,75,0]});
+const CAR=P({y:-.55,lean:-12,head:8,ll:[95,8,35,5],lr:[88,8,20,5],al:[45,14,100,-8],ar:[45,14,100,-8]});
+const MOTO=P({y:-.28,lean:32,head:-24,ll:[72,20,-12,6],lr:[72,20,-12,6],al:[48,12,75,4],ar:[48,12,75,4]});
+const keys=list=>p=>{
+  let i=0;while(i<list.length-2&&p>list[i+1][0])i++;
+  const [t0,a]=list[i],[t1,b]=list[i+1];let k=Math.min(1,pos((p-t0)/(t1-t0)));k=k*k*(3-2*k);
+  const out={};for(const n in STAND)out[n]=Array.isArray(a[n])?a[n].map((v,j)=>v+(b[n][j]-v)*k):a[n]+(b[n]-a[n])*k;
+  return out;
+};
+const wave=(p,amp)=>amp*S(p*TAU);
+const ANIMS={
+'Quieto':[4,p=>P({lean:1+wave(p,1),head:wave(p,2),al:[wave(p,2),8,13,6],ar:[wave(p,2),8,13,6],ground:1})],
+'Caminar':[1.1,p=>gait(p,26,55,20,18,4,.015)],
+'Correr':[.7,p=>gait(p,45,105,45,80,15,.08)],
+'Saltar':[1.4,keys([[0,STAND],[.25,P({y:-.25,lean:25,ll:[55,4,-45,3],lr:[55,4,-45,3],al:[-40,10,-20,8],ar:[-40,10,-20,8]})],[.5,P({y:.45,al:[140,15,160,10],ar:[140,15,160,10],ll:[20,4,-25,3],lr:[10,4,-35,3]})],[.75,P({y:-.18,lean:18,ll:[40,4,-32,3],lr:[40,4,-32,3],al:[35,15,55,10],ar:[35,15,55,10]})],[1,STAND]])],
+'Sentarse':[2.5,keys([[0,STAND],[.2,P({y:-.15,lean:30,ll:[45,5,-20,3],lr:[45,5,-20,3]})],[.55,SIT],[1,SIT]])],
+'Bailar':[2,p=>{const a=p*TAU;return P({x:.08*S(a),yaw:18*S(a),roll:6*S(a),head:6*S(a*4),ll:[10+10*pos(S(a*2)),8,-14-18*pos(S(a*2)),6],lr:[10+10*pos(-S(a*2)),8,-14-18*pos(-S(a*2)),6],al:[30+25*S(a*2),35,110+35*S(a*2),10],ar:[30-25*S(a*2),35,110-35*S(a*2),10],ground:1})}],
+'Saludar':[1.6,p=>P({yaw:4,ar:[15,95,165,28+22*S(p*TAU*2)],ground:1})],
+'Aplaudir':[.6,p=>{const o=10*pos(S(p*TAU));return P({al:[35,8,95,-28+o*2.5],ar:[35,8,95,-28+o*2.5],ground:1})}],
+'Celebrar':[1,p=>P({y:.12*pos(S(p*TAU)),al:[20,150,170,160+wave(p,12)],ar:[20,150,170,160-wave(p,12)],ground:1})],
+'Golpear':[1,keys([[0,P({al:[30,15,130,0],ar:[20,15,130,0],ll:[18,8,5,5],lr:[-18,8,-25,5]})],[.3,P({yaw:-18,al:[30,15,130,0],ar:[-15,20,120,5],ll:[18,8,5,5],lr:[-18,8,-25,5]})],[.5,P({yaw:28,lean:10,al:[25,15,135,0],ar:[88,0,90,-6],ll:[24,8,4,5],lr:[-20,8,-24,5]})],[1,P({al:[30,15,130,0],ar:[20,15,130,0],ll:[18,8,5,5],lr:[-18,8,-25,5]})]])],
+'Patear':[1.3,keys([[0,STAND],[.3,P({lean:-4,lr:[55,4,-45,3],al:[20,35,70,20],ar:[-20,35,20,20]})],[.5,P({lean:-18,lr:[92,4,88,2],al:[30,50,80,30],ar:[-30,50,0,30]})],[.7,P({lr:[55,4,-35,3]})],[1,STAND]])],
+'Agacharse':[2,keys([[0,STAND],[.35,P({y:-.48,lean:35,head:-20,ll:[85,12,-45,6],lr:[85,12,-45,6],al:[40,10,80,0],ar:[40,10,80,0]})],[.65,P({y:-.48,lean:35,head:-20,ll:[85,12,-45,6],lr:[85,12,-45,6],al:[40,10,80,0],ar:[40,10,80,0]})],[1,STAND]])],
+'Subir a moto':[3,keys([[0,P({x:.45})],[.2,P({x:.35,lean:25,al:[60,10,85,-10],ar:[60,20,85,0],ll:[8,3,-8,2]})],[.45,P({x:.22,y:.02,lean:35,al:[55,5,80,-10],ar:[55,20,80,0],lr:[-25,75,-70,55]})],[.65,P({x:.05,y:-.05,lean:35,al:[55,12,80,4],ar:[55,12,80,4],lr:[45,55,-20,30]})],[.9,MOTO],[1,MOTO]])],
+'Conducir moto':[3,p=>({...MOTO,lean:32+wave(p,2),roll:wave(p,4),yaw:wave(p,3)})],
+'Subir a carro':[3.5,keys([[0,P({x:-.5,z:.05,yaw:0})],[.2,P({x:-.45,yaw:-15,ar:[60,25,85,5]})],[.45,P({x:-.28,y:-.18,yaw:-25,lean:35,head:-15,lr:[75,35,0,20],ar:[70,20,90,0],ll:[20,3,-20,2]})],[.7,P({x:-.08,y:-.5,yaw:-18,lean:15,lr:[90,10,20,6],ll:[35,35,-10,20]})],[.9,CAR],[1,CAR]])],
+'Sentado manejando':[3,p=>({...CAR,al:[45+wave(p,7),14,100+wave(p,9),-8],ar:[45-wave(p,7),14,100-wave(p,9),-8],head:8+wave(p,3)})],
+'Bajar del carro':[3,keys([[0,CAR],[.3,P({y:-.5,yaw:-25,lean:15,lr:[90,10,20,6],ll:[40,40,-10,25]})],[.65,P({x:-.3,y:-.15,yaw:-20,lean:30,ll:[25,20,-20,8],lr:[60,25,-10,10]})],[1,P({x:-.55})]])]
+};
+function generate(name){
+  const [duration,fn]=ANIMS[name];restore();
+  const t=mapBones(model,true),order=[],rest0={},dir={};
+  model.traverse(o=>{const r=Object.keys(t).find(r=>t[r]===o);if(r)order.push(r)});
+  const next={arm:'fore',fore:'hand',up:'leg',leg:'foot'};
+  for(const r of order){
+    rest0[r]=wq(t[r]);
+    const base=r.slice(0,-1),side=r.slice(-1),c=next[base]&&t[next[base]+side];
+    if(c)dir[r]=wp(c).sub(wp(t[r])).normalize();
+  }
+  const hip0=wp(t.hips),L=hip0.y-Math.min(wp(t.footL||t.upL).y,wp(t.footR||t.upR).y);
+  const euler=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x*D,y*D,z*D,'YXZ'));
+  const n=Math.ceil(duration*30)+1,times=[],hips=[],rot={};order.forEach(r=>rot[r]=[]);
+  for(let i=0;i<n;i++){
+    times.push(duration*i/(n-1));
+    const q=fn(i/(n-1)),swing={};
+    const vert=l=>(C(l[0]*D)*C(l[1]*D)+C(l[2]*D)*C(l[3]*D))/2;
+    const y=q.y+(q.ground?Math.max(vert(q.ll),vert(q.lr))-1:0);
+    for(const r of order){
+      const b=t[r],side=r.slice(-1),sx=side==='L'?1:-1,base=r.slice(0,-1);
+      let want;
+      if(dir[r]){
+        const limb=q[(base==='arm'||base==='fore'?'a':'l')+side.toLowerCase()],j=base==='arm'||base==='up'?0:2;
+        const a=limb[j]*D,o=limb[j+1]*D;
+        const to=new THREE.Vector3(sx*S(o),-C(a)*C(o),S(a)*C(o)).applyQuaternion(euler(0,q.yaw,0));
+        const parent=base==='fore'?swing['arm'+side]:base==='leg'?swing['up'+side]:euler(0,q.yaw,0);
+        swing[r]=new THREE.Quaternion().setFromUnitVectors(dir[r].clone().applyQuaternion(parent),to).multiply(parent);
+        want=swing[r].clone().multiply(rest0[r]);
+      }else if(base==='hand'&&swing['fore'+side])want=swing['fore'+side].clone().multiply(rest0[r]);
+      else{
+        const k={hips:.3,spine:.65,neck:.5,head:.4}[r]??1;
+        const pitch=base==='foot'?0:q.lean*k+(r==='head'||r==='neck'?q.head*.5:0);
+        want=euler(pitch,q.yaw,base==='foot'?0:q.roll).multiply(rest0[r]);
+      }
+      if(r==='hips'){const p=hip0.clone().add(new THREE.Vector3(q.x,y,q.z).multiplyScalar(L));b.position.copy(b.parent.worldToLocal(p));hips.push(...b.position.toArray())}
+      b.quaternion.copy(wq(b.parent).invert().multiply(want));b.updateMatrixWorld(true);
+      rot[r].push(...b.quaternion.toArray());
+    }
+  }
+  restore();
+  const tracks=order.map(r=>new THREE.QuaternionKeyframeTrack(t[r].uuid+'.quaternion',times,rot[r]));
+  tracks.push(new THREE.VectorKeyframeTrack(t.hips.uuid+'.position',times,hips));
+  return new THREE.AnimationClip(name,duration,tracks);
+}
 const humanoid=root=>{const m=mapBones(root,true);return['hips','upL','upR','armL','armR'].every(r=>m[r])};
 
 // --- Interfaz ---
@@ -180,15 +260,10 @@ async function open(list,extraList=[]){
   if(!rigged)return say('Este personaje no tiene esqueleto (rig). Necesita uno antes de aplicar animaciones; puedes crearlo en Mixamo o Blender.',1),save();
   data.animations.forEach((a,i)=>addClip('Propia: '+(a.name||i+1),a));
   if(!humanoid(model))say('Tiene esqueleto, pero no reconozco sus huesos como humanoide. Solo están las animaciones del propio archivo.',1);
-  else try{
-    say('Adaptando animaciones a tu esqueleto…');
-    library=library||await new Promise((ok,no)=>new THREE.GLTFLoader().load(LIB,ok,null,no));
-    for(const [id,label] of Object.entries(BASE)){
-      const a=library.animations.find(a=>a.name===id);
-      if(a)addClip(label,retarget(library,a));
-    }
+  else{
+    for(const name in ANIMS)addClip(name,generate(name));
     say('Personaje con esqueleto. Elige una animación.');
-  }catch(e){library=null;say('No se pudo cargar la biblioteca de animaciones. Revisa tu conexión y vuelve a subir el personaje.',1)}
+  }
   for(const f of extraList)if(await addExtra(f))extras.push(f);
 }
 

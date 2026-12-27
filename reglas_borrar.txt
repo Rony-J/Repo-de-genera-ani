@@ -1,0 +1,20 @@
+    match /users/{id} {
+      allow delete: if request.auth != null && request.auth.uid == id;
+    }
+    match /parties/{id} {
+      allow delete: if request.auth != null && request.auth.uid == id;
+    }
+    match /invites/{id} {
+      allow delete: if request.auth != null && request.auth.uid == id;
+    }
+    match /codes/{id} {
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+    match /friendRequests/{id} {
+      allow read, delete: if request.auth != null &&
+        (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+    match /gifts/{id} {
+      allow read, delete: if request.auth != null &&
+        (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
